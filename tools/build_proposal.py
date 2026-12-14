@@ -1,16 +1,18 @@
-"""Build the latest proposal: the Section 6 file plus Section 7 (design methodology, prototyping, validation,
-hardware block diagram) and Section 8 (literature review: articles and patents).
+"""Build the complete proposal (Sections 1-12 and the Project Appendix): the Section 6 file plus Section 7 (design
+methodology, prototyping, validation, hardware block diagram), Section 8 (literature review: articles and patents),
+Sections 9-11 (marketability and lifecycle, timeline and milestones, conclusion) and the appendix.
 
 python tools/build_proposal.py
     reads  docs/ECE_414_Proposal_Draft_with_Section6.docx
-    writes docs/ECE_414_Proposal_Draft_with_Section8.docx (+ .pdf, with LibreOffice)
+    writes docs/ECE_414_Proposal_Team9.docx (+ .pdf, with LibreOffice)
 
-The section text and tables are in tools/section7_content.py and tools/section8_content.py; each may also update
+The section text and tables are in tools/section7_content.py, tools/section8_content.py and
+tools/section9_11_content.py; each may also update
 earlier sections (update_earlier_sections) so that they stay consistent. Every paragraph, caption and table is built from
 copies of the proposal's own formatting (body text, Fig./Table captions, three-line tables), headings get TOC
 bookmarks and TOC lines, and citations written as {cite:key} are numbered from 30 in order of first appearance and
 appended to Section 12. The table of contents page numbers are then refreshed from a LibreOffice rendering.
-Run docs/figures/make_section7_figures.py first.
+Run docs/figures/make_section7_figures.py and docs/figures/make_section10_figures.py first.
 """
 import copy
 import os
@@ -29,13 +31,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import section7_content as C7  # noqa: E402
 import section8_content as C8  # noqa: E402
+import section9_11_content as C9  # noqa: E402
 
-SECTIONS = (C7, C8)
+SECTIONS = (C7, C8, C9)
 REFERENCES = {k: v for c in SECTIONS for k, v in c.REFERENCES.items()}
 FIRST_FIG, FIRST_TAB = 5, 9  # Sections 3-6 have Figs. 1-4 and Tables 1-8
 
 SRC = os.path.join(ROOT, "docs", "ECE_414_Proposal_Draft_with_Section6.docx")
-DST = os.path.join(ROOT, "docs", "ECE_414_Proposal_Draft_with_Section8.docx")
+DST = os.path.join(ROOT, "docs", "ECE_414_Proposal_Team9.docx")
 EXCERPT = os.path.join(ROOT, "docs", "ECE_414_Section8_Relevant_Technical_Background.docx")  # Section 8 upload
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 FIRST_NEW_REF = 30
@@ -70,6 +73,8 @@ class Builder:
         self.next_bm = max(ids) + 1
         self.cites = {}
         self.toc_entries = []
+        self.toc_after_refs = []   # appendix headings, listed after "12. References" in the TOC
+        self.appendix_start = None
         self.n_fig = 0
         self.n_tab = 0
 
@@ -90,14 +95,15 @@ class Builder:
 
     def runs(self, p, text, size=None, base_bold=False, base_italic=False):
         text = self.cite_text(text)
-        for part in re.split(r"(\*\*.+?\*\*|(?<!\*)\*[^*]+?\*(?!\*)|\{sup:[^}]+\})", text):
+        for part in re.split(r"(\*\*.+?\*\*|(?<!\*)\*[^*]+?\*(?!\*)|\{su[pb]:[^}]+\})", text):
             if not part:
                 continue
             bold, italic, sup = base_bold, base_italic, False
             if part.startswith("**"):
                 part, bold = part[2:-2], True
-            elif part.startswith("{sup:"):
-                part, sup = part[5:-1], True
+            elif part.startswith("{sup:") or part.startswith("{sub:"):
+                sup = "superscript" if part.startswith("{sup:") else "subscript"
+                part = part[5:-1]
             elif part.startswith("*") and part.endswith("*") and len(part) > 1:
                 part, italic = part[1:-1], not base_italic
             r = sub(p, "w:r")
@@ -109,7 +115,7 @@ class Builder:
             if size:
                 sub(rpr, "w:sz", **{"w:val": size}); sub(rpr, "w:szCs", **{"w:val": size})
             if sup:
-                sub(rpr, "w:vertAlign", **{"w:val": "superscript"})
+                sub(rpr, "w:vertAlign", **{"w:val": sup})
             if len(rpr) == 0:
                 r.remove(rpr)
             t = sub(r, "w:t"); t.text = part
@@ -127,6 +133,12 @@ class Builder:
         return e
 
     # ---- blocks
+    def start_appendix(self):
+        """From here on, blocks go after the reference list (at the end of the document), on a new page."""
+        self.anchor = self.doc.element.body.find(qn("w:sectPr"))
+        self.page_break()
+        self.appendix_start = self.anchor.getprevious()
+
     def page_break(self):
         p = etree.Element(qn("w:p")); r = sub(p, "w:r"); sub(r, "w:br", **{"w:type": "page"})
         self.insert(p)
@@ -139,7 +151,7 @@ class Builder:
         r = sub(p, "w:r"); tt = sub(r, "w:t"); tt.text = text
         sub(p, "w:bookmarkEnd", **{"w:id": self.next_bm})
         self.next_bm += 1
-        self.toc_entries.append((level, text, name))
+        (self.toc_after_refs if self.appendix_start is not None else self.toc_entries).append((level, text, name))
         self.insert(p)
 
     def item_heading(self, text):
@@ -329,6 +341,30 @@ class Builder:
             instr = h.find(".//" + qn("w:instrText"))
             instr.text = f" PAGEREF {name} \\h "
             self.toc_refs.addprevious(t)
+        after = self.toc_refs
+        for level, text, name in self.toc_after_refs:
+            t = self._toc_line(level, text, name)
+            after.addnext(t)
+            after = t
+
+    def _toc_line(self, level, text, name):
+        t = copy.deepcopy(self.t_toc1 if level == 1 else self.t_toc2)
+        h = t.find(qn("w:hyperlink"))
+        h.set(qn("w:anchor"), name)
+        ts = h.findall(".//" + qn("w:t"))
+        ts[0].text = text
+        for extra in ts[1:-1]:
+            extra.text = ""
+        ts[-1].text = "0"
+        h.find(".//" + qn("w:instrText")).text = f" PAGEREF {name} \\h "
+        return t
+
+    def _ensure_rpr(self):
+        for p in self.doc.paragraphs:
+            if p.style.name in ("toc 1", "toc 2"):
+                for r in p._p.iter(qn("w:r")):
+                    if r.find(qn("w:rPr")) is None:
+                        r.insert(0, etree.Element(qn("w:rPr")))
 
     def keep_intro_on_page_3(self):
         """The longer TOC fills page 2, so the stand-alone page break after it would leave page 3 blank and push
@@ -344,6 +380,32 @@ class Builder:
         # with Sections 7 and 8 the TOC has 35 lines; the styles' 5 pt after each line would push it onto page 3
         for name in ("toc 1", "toc 2"):
             self.doc.styles[name].paragraph_format.space_after = Pt(1)
+        # the TOC field ends in an empty paragraph of its own, which would spill onto page 3: move the field end
+        # into the last TOC line and drop that paragraph
+        tocs = [p for p in self.doc.paragraphs if p.style.name in ("toc 1", "toc 2")]
+        last = tocs[-1]._p
+        if not last.xpath("string(.)").strip() and last.xpath(".//w:fldChar[@w:fldCharType='end']"):
+            prev = tocs[-2]._p
+            for r in last.findall(qn("w:r")):
+                prev.append(r)
+            last.getparent().remove(last)
+        self._ensure_rpr()
+        # with Sections 9-11 and the appendix it has 49 lines: single spacing and 10.5 pt keep it on page 2
+        for p in self.doc.paragraphs:
+            if p.style.name in ("toc 1", "toc 2"):
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.line_spacing = 1.0
+                ppr = p._p.find(qn("w:pPr"))
+                mark = ppr.find(qn("w:rPr")) if ppr is not None else None  # paragraph mark sets the line height
+                for rpr in ([mark] if mark is not None else []) + [r.find(qn("w:rPr")) for r in p._p.iter(qn("w:r"))]:
+                    if rpr is None:
+                        continue
+                    for tag in ("w:sz", "w:szCs"):
+                        e = rpr.find(qn(tag))
+                        if e is None:
+                            e = sub(rpr, tag)
+                        e.set(qn("w:val"), "21")
         ppr = intro.find(qn("w:pPr"))
         if ppr.find(qn("w:pageBreakBefore")) is None:
             # schema order: pStyle, keepNext, keepLines, pageBreakBefore, ...
@@ -353,6 +415,8 @@ class Builder:
     def references(self):
         last = self.refs_heading
         for e in self.refs_heading.itersiblings():
+            if e is self.appendix_start:
+                break
             if e.tag == qn("w:p") and e.xpath("string(.)").strip()[:3].rstrip(".\t").isdigit():
                 last = e
         for key, n in sorted(self.cites.items(), key=lambda kv: kv[1]):
@@ -378,7 +442,8 @@ def heading_pages(pdf):
             continue
         for line in page.splitlines():
             s = " ".join(line.split())
-            if s and "...." not in s and not re.search(r"\s\d+$", s):
+            # TOC lines end in a page number after a wide gap; headings such as "... ECE 414" do not
+            if s and "...." not in s and not re.search(r"\s{3,}\d+$", line.rstrip()):
                 found.setdefault(s, []).append(printed)
     return found
 
@@ -413,7 +478,7 @@ def refresh_toc(docx_path, tmp):
 
 
 EXCERPT_NOTE = ("This file is Section 8 of the ECE 414 proposal draft, submitted on its own. Section, figure, table and "
-                "reference numbers are those of the full proposal (docs/ECE_414_Proposal_Draft_with_Section8.docx); "
+                "reference numbers are those of the full proposal (docs/ECE_414_Proposal_Team9.docx); "
                 "the reference list below keeps only the entries cited here.")
 
 
@@ -425,13 +490,18 @@ def write_excerpt(full_path, out_path, heading_prefix="8. "):
     text = lambda e: "".join(t.text or "" for t in e.iter(qn("w:t")))
     is_heading = lambda e, pre: e.tag == qn("w:p") and e.xpath("string(./w:pPr/w:pStyle/@w:val)") == "IntroSection" \
         and text(e).startswith(pre)
+    e_is_section = lambda e: e.tag == qn("w:p") and e.xpath("string(./w:pPr/w:pStyle/@w:val)") == "IntroSection"
     cover_end = next(i for i, e in enumerate(kids) if e.xpath(".//w:br[@w:type='page']"))
     start = next(i for i, e in enumerate(kids) if is_heading(e, heading_prefix))
     refs = next(i for i, e in enumerate(kids) if is_heading(e, "12. References"))
-    section = kids[start:refs]
+    end = next(i for i in range(start + 1, len(kids))
+               if e_is_section(kids[i]) and i != start)  # the next numbered section
+    section = kids[start:end]
     cited = {int(n) for e in section for n in re.findall(r"\[(\d+)\]", text(e))}
     keep = set(kids[:cover_end + 1]) | set(section) | {kids[refs]}
     for e in kids[refs + 1:]:
+        if e.tag == qn("w:p") and e.xpath("string(./w:pPr/w:pStyle/@w:val)") == "IntroSection":
+            break  # Project Appendix
         m = re.match(r"(\d+)\.", text(e))  # the tab after the number is a w:tab element, not text
         if m and int(m.group(1)) in cited:
             keep.add(e)
@@ -464,6 +534,7 @@ def main():
         c.update_earlier_sections(b)
     for c in SECTIONS:
         c.build(b)
+    C9.build_appendix(b)
     b.toc()
     b.keep_intro_on_page_3()
     b.references()

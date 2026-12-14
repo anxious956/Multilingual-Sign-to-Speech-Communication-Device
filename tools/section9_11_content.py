@@ -213,7 +213,7 @@ def build(b):
         "The upper part of Fig. 12 shows the work of the fall semester, with the dates recorded in the team's "
         "repository. The proposal followed the ECE 414 schedule: title and technical goals in September, "
         "constraints and design methodology in October, the literature review at the end of October, the "
-        "proposal defense in November and this report in December. Technical work started at the same time "
+        "proposal defense on 20 November and this report in December. Technical work started at the same time "
         "instead of waiting for the proposal. The laptop prototype P1 and five versions of the recognizer were "
         "built in October, and the translation, speech and speech recognition models were timed on a 4-core "
         "processor (Section 7.5). Section 11 lists the completed tasks and their results.")

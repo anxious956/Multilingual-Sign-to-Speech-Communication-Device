@@ -41,7 +41,7 @@ ROWS = [
     ("Timing of translation and speech models (Goal 2)", "2026-10-15", "2026-10-22", "done", False),
     ("Design methodology, block diagram (Section 7)", "2026-10-14", "2026-10-28", "done", False),
     ("Literature review: article and patents (Section 8)", "2026-10-20", "2026-10-30", "done", False),
-    ("Proposal defense (presentation)", "2026-11-09", "2026-11-27", "done", False),
+    ("Proposal defense (presentation, 20 Nov)", "2026-11-09", "2026-11-20", "done", False),
     ("Proposal report (Sections 9–11, final edit)", "2026-11-23", "2026-12-18", "now", False),
     "Winter break",
     ("Order Jetson kit and parts (Goal 3)", "2026-12-14", "2027-01-15", "plan", True),

@@ -70,32 +70,16 @@ def update_earlier_sections(b):
 def build(b):
     # ================================================================ 9
     b.heading(1, "9. Marketability and Lifecycle")
-    b.body(
-        "This section asks whether the project can lead to a commercial product. It compares the device with the "
-        "products and services that Deaf customers and businesses use today, estimates its fabrication cost and "
-        "selling price, names the target customers, and follows the product through its lifecycle from "
-        "introduction to disposal, including its environmental impact.")
-
-    # ---------------------------------------------------------------- 9.1
     b.heading(2, "9.1 Competition and Alternative Solutions")
     b.body(
         "The working prototype P5 (Section 7.6) is built only from parts that can be bought in quantity, so it can "
-        "serve as a commercial product prototype. Three changes would turn it into a product, and none of them "
-        "changes the design concept. First, the developer kit is replaced by the Jetson Orin Nano module on a "
-        "smaller custom carrier board, as Section 7.2 anticipates. Second, the parts of the software that may be "
-        "used only for non-commercial research are replaced (Section 6.2): the recognizer is retrained on "
-        "recordings made with paid, consenting Deaf signers, and NLLB-200 is replaced either by a commercially "
-        "licensed translation model or, for the template phrases, by translations approved by native speakers and "
-        "stored on the device. Third, the device passes safety certification under UL 62368-1 {ref:28} and FCC "
-        "equipment authorization (Section 6.2).")
-    b.body(
-        "Table 23 compares the device with the alternatives a business or a Deaf customer has today. On-site "
-        "interpreters remain the standard for important conversations, and public agencies pay about $70–$95 per "
-        "hour for them, usually with a two-hour minimum {cite:md_rates,sf_rates}. Video remote interpreting (VRI) "
-        "costs about $2.00 per minute {cite:sf_rates} and needs a fast network connection and a screen. The "
-        "automatic systems reviewed in Section 8 either need a network connection (Sign-Speak) or several cameras "
-        "and sensors (SignAll, Avodah). Writing notes or typing on a phone costs nothing, but it is slow, and for "
-        "many Deaf people English is a second language {ref:1}.")
+        "serve as a commercial product prototype. A product would use the Jetson module on a custom carrier board, "
+        "replace what may be used only for non-commercial research (Section 6.2) by recordings of paid, consenting "
+        "Deaf signers and a commercially licensed or pre-approved translation of the template phrases, and pass "
+        "UL 62368-1 {ref:28} and FCC equipment authorization. Table 23 compares the device with the alternatives "
+        "available today. On-site interpreters cost public agencies about $70–$95 per hour, usually with a two-hour "
+        "minimum {cite:md_rates,sf_rates}; video remote interpreting (VRI) costs about $2.00 per minute "
+        "{cite:sf_rates} and needs a fast network.")
     b.table("Competition and alternative solutions at a service counter.",
             [1750, 2150, 1650, 1200, 2610],
             ["Solution", "How it works", "Cost to the business", "Works offline", "Main limitation"],
@@ -115,23 +99,18 @@ def build(b):
               "Limited vocabulary (134 words now, 250 or more planned); an aid, not an interpreter"]],
             bold_first_col=True)
     b.body(
-        "The device does not compete with interpreters for medical, legal or other important conversations. The "
-        "ADA still requires effective communication, which often means a qualified interpreter {ref:22}, and the "
-        "device is sold as an aid for the short, routine exchanges at a counter where no interpreter is present. "
-        "Its advantages over the alternatives in Table 23 are that it is available at once, works without a "
-        "network, keeps video of the signer on the device, speaks only sentences the user has confirmed, and also "
-        "speaks Turkish and Spanish.")
+        "The device does not compete with interpreters for medical, legal or other important conversations; the "
+        "ADA still requires effective communication {ref:22}. It is an aid for short, routine exchanges at a counter "
+        "where no interpreter is present, and its advantages are that it is available at once, works offline, keeps "
+        "video of the signer on the device, speaks only confirmed sentences, and also speaks Turkish and Spanish.")
 
-    # ---------------------------------------------------------------- 9.2
     b.heading(2, "9.2 Fabrication Cost, Selling Price and Target Customers")
     b.body(
-        "**Fabrication cost.** Table 24 compares the parts cost of the prototype (Table 6) with an estimate for a "
-        "first production batch of 100 units. The production estimate assumes the same parts bought in quantity, "
-        "the module on a custom carrier board, about one hour of assembly, software installation and testing per "
-        "unit, and the cost of safety and emissions certification shared over the first 100 units. The battery pack "
-        "becomes an optional accessory, because most counters have a power outlet. These are the team's "
-        "estimates, not quotations. A first-batch unit costs about $525–$760; once certification is paid, later "
-        "units cost about $425–$560.")
+        "**Fabrication cost.** Table 24 compares the parts cost of the prototype (Table 6) with the team's estimate "
+        "for a first batch of 100 units: the same parts bought in quantity, the module on a custom carrier board, "
+        "about one hour of assembly and testing per unit, and certification costs shared over the batch. The "
+        "battery becomes an optional accessory, because most counters have a power outlet. A first-batch unit costs "
+        "about $525–$760, and later units about $425–$560.")
     b.table("Estimated cost per unit: the prototype and a first production batch of 100 units (USD).",
             [3560, 1900, 1900, 2000],
             ["Item", "Prototype (Table 6)", "Batch of 100 (estimate)", "Change"],
@@ -148,35 +127,22 @@ def build(b):
              ["Total", "495–665", "525–760", ""]],
             bold_first_col=False, total_row=True)
     b.body(
-        "**Selling price.** The parts alone cost about $495–$665 (Table 6), and the device has no per-use or cloud "
-        "fees. We estimate a selling price of about $1,000 per unit, with the battery pack as an option for about "
-        "$100. The price includes a one-year warranty and vocabulary updates during that year. It gives a gross "
-        "margin of about 25–45% on the first batch and 45–55% on later units, which pays for support, repairs, "
-        "the paid recordings of Deaf signers and further development. For the business, $1,000 is about the cost "
-        "of 10–14 hours of on-site interpreting or about 8 hours of VRI at the rates of Table 23 "
-        "{cite:md_rates,sf_rates}. Because the device is an aid and not a replacement, the comparison shows only "
-        "that the price is reasonable for a counter where Deaf customers come often; the business still provides "
-        "interpreters when the conversation requires one.")
-    b.body(
-        "**Target customers.** The main buyers are businesses and public services with a service counter: "
-        "pharmacies, banks, post offices, motor vehicle offices, transit ticket offices, hotel front desks, and "
-        "university offices and libraries. These match the setting where Deaf survey participants were most "
-        "willing to use automatic translation, going into a business, and the form factor most of them accepted, "
-        "a stand-alone counter device {ref:1}. Because the device also speaks Turkish and Spanish, "
-        "counters in multilingual neighborhoods are a second target. Deaf users who want a portable device of "
-        "their own are a later market, which would need a larger vocabulary first. The first customers would be "
-        "pilot sites at NJIT and in the local Deaf community, chosen together with Deaf users.")
+        "**Selling price and customers.** We estimate a selling price of about $1,000, with the battery as an option "
+        "for about $100, including a one-year warranty and vocabulary updates. This gives a gross margin of about "
+        "25–45% on the first batch and 45–55% later, and equals about 10–14 hours of on-site interpreting or "
+        "8 hours of VRI {cite:md_rates,sf_rates}. The main customers are businesses and public services with a "
+        "service counter: pharmacies, banks, post offices, motor vehicle offices, transit ticket offices, hotels and "
+        "university offices. This is the setting where Deaf survey participants were most willing to use automatic "
+        "translation, in the stand-alone form most of them accepted {ref:1}. Counters in multilingual neighborhoods "
+        "are a second market, and pilot sites at NJIT and in the local Deaf community would be the first customers.")
 
-    # ---------------------------------------------------------------- 9.3
     b.heading(2, "9.3 Product Lifecycle and Environmental Impact")
     b.body(
-        "A product's lifecycle runs from its introduction through growth and maturity to its decline, and it ends "
-        "with the disposal of the units in use {cite:wiki_plc}. Table 25 gives our projection for the device. "
-        "The periods are estimates. The main outside factor is the processing module: NVIDIA publishes a "
-        "lifecycle for each Jetson module, announces the end of life at least 8 months before the last shipment, "
-        "and lists the Orin family as available until at least January 2030 {cite:jetson_life}. Because the "
-        "models run through ONNX Runtime (Section 7.3), the software can move to a successor module before the "
-        "Orin Nano is discontinued.")
+        "A product's lifecycle runs from introduction through growth and maturity to decline, and ends with the "
+        "disposal of the units {cite:wiki_plc}. Table 25 gives our estimate for the device. The main outside factor "
+        "is the processing module: NVIDIA announces the end of life of a Jetson module at least 8 months before the "
+        "last shipment and lists the Orin family as available until at least January 2030 {cite:jetson_life}; "
+        "because the models run through ONNX Runtime, the software can move to a successor module.")
     b.table("Projected product lifecycle (estimates).",
             [1500, 1250, 3600, 3010],
             ["Stage", "Period", "What happens", "Environmental aspect"],
@@ -193,71 +159,52 @@ def build(b):
               "are standard, replaceable parts", "Electronic waste and battery recycling (below)"]],
             bold_first_col=True)
     b.body(
-        "**Disposal and hazardous waste.** The device contains a printed circuit board, a display, cables and an "
-        "optional lithium-ion battery. Its parts are screwed rather than glued, so they can be separated, repaired "
-        "and recycled, and at the end of its life the device is taken back and sent to a certified electronics "
-        "recycler. Lithium-ion batteries must not go into household trash or recycling bins, because they can "
-        "start fires; they go to a battery recycling or hazardous waste collection point {cite:epa_batt}. Parts "
-        "are chosen with declared compliance with restrictions on hazardous substances such as lead, mercury and "
-        "cadmium.")
+        "**Disposal.** The parts are screwed rather than glued, so they can be repaired, separated and recycled, and "
+        "units are taken back at the end of their life for a certified electronics recycler. The optional "
+        "lithium-ion battery must go to a battery recycling or hazardous waste collection point, not to household "
+        "trash, because it can start fires {cite:epa_batt}. Parts are chosen with declared compliance with "
+        "restrictions on lead, mercury and cadmium.")
     b.body(
-        f"**Carbon emissions.** In use, the device draws about {P_W} W (Table 12). At a counter open "
-        f"{H_DAY} h a day for {DAYS} days a year it uses about {KWH_YEAR:.0f} kWh per year. With the average U.S. "
-        f"grid emission rate of 823.1 lb CO{{sub:2}} per MWh, or {KG_PER_KWH:.3f} kg per kWh {{cite:egrid}}, this "
-        f"is about {KG_YEAR:.0f} kg of carbon dioxide (CO{{sub:2}}) per year, or about {5 * KG_YEAR:.0f} kg over "
-        "a five-year life. Running the models on the device also avoids the energy of sending video to a data "
-        "center and processing it there. Training is small by comparison: all recognizer versions so far used "
-        "less than 10 hours on one cloud GPU, which at an assumed 0.3 kW for the GPU and its share of the server "
-        f"is about 3 kWh, or about {3 * KG_PER_KWH:.0f} kg of CO{{sub:2}}. We have not estimated the emissions of "
-        "manufacturing the parts, which for small electronics are often larger than those of use; long life, "
-        "repair and recycling are the main ways the design reduces them.")
+        f"**Carbon emissions.** At about {P_W} W (Table 12), {H_DAY} h a day and {DAYS} days a year, the device uses "
+        f"about {KWH_YEAR:.0f} kWh per year. At the U.S. average of 823.1 lb CO{{sub:2}} per MWh ({KG_PER_KWH:.3f} kg "
+        f"per kWh) {{cite:egrid}}, this is about {KG_YEAR:.0f} kg of CO{{sub:2}} per year, or {5 * KG_YEAR:.0f} kg over "
+        "five years, and no video is sent to a data center. All training so far used less than 10 GPU-hours, about "
+        f"3 kWh or {3 * KG_PER_KWH:.0f} kg of CO{{sub:2}} at an assumed 0.3 kW. Emissions from manufacturing the parts "
+        "were not estimated; long life, repair and recycling are the design's main ways to reduce them.")
 
     # ================================================================ 10
     b.heading(1, "10. Timeline and Milestones")
     b.body(
-        "The project runs over two semesters: the proposal in ECE 414 (Fall 2026) and the design, construction "
-        "and testing of the device in ECE 416 (Spring 2027). Fig. 12 is the Gantt chart of the whole project. A "
-        "Gantt chart shows each task as a bar along a time axis, so that the start, end and overlap of tasks and "
-        "the dependencies between them can be seen at a glance {cite:wiki_gantt}.")
-
-    # ---------------------------------------------------------------- 10.1
+        "The project runs over two semesters: the proposal in ECE 414 (Fall 2026) and the design, construction and "
+        "testing of the device in ECE 416 (Spring 2027). Fig. 12 is the Gantt chart of the whole project; a Gantt "
+        "chart shows each task as a bar along a time axis, so that overlaps and dependencies can be seen at a glance "
+        "{cite:wiki_gantt}.")
     b.heading(2, "10.1 Work Completed in ECE 414")
     b.body(
-        "The upper part of Fig. 12 shows the work of the fall semester, with the dates recorded in the team's "
-        "repository. The proposal followed the ECE 414 schedule: title and technical goals in September, "
-        "constraints and design methodology in October, the literature review at the end of October, the "
-        "proposal defense on 20 November and this report in December. Technical work started at the same time "
-        "instead of waiting for the proposal. The laptop prototype P1 and five versions of the recognizer were "
-        "built in October, and the translation, speech and speech recognition models were timed on a 4-core "
-        "processor (Section 7.5). Section 11 lists the completed tasks and their results.")
-
-    # ---------------------------------------------------------------- 10.2
+        "The upper part of Fig. 12 shows the fall semester, with the dates recorded in the team's repository. The "
+        "proposal followed the course schedule, from the title and technical goals in September to the proposal "
+        "defense on 20 November and this report in December. Technical work ran alongside it: the laptop prototype "
+        "P1 and five versions of the recognizer were built in October, and the language and speech models were "
+        "timed (Section 7.5). Section 11 lists the completed tasks.")
     b.heading(2, "10.2 Schedule for ECE 416")
     b.body(
-        "The lower part of Fig. 12 is the plan for the spring semester. The dates are approximate, counted from "
-        "the start of classes on about 19 January 2027, and the tasks of each goal are led by the members of "
-        "Table 4. Two tasks start in the winter break. The Jetson kit and the other parts of Table 6 are ordered "
-        "at once, because hardware delivery is a risk in Table 8, and the recognizer is retrained on a mix of the "
-        "Kaggle and ASL Citizen data (v6) to find the cause of the gap between recorded and live accuracy.")
+        "The lower part of Fig. 12 is the plan for the spring semester, counted from the start of classes on about "
+        "19 January 2027; each goal is led by the members of Table 4. The Jetson kit and parts are ordered in the "
+        "winter break, because hardware delivery is a risk in Table 8, and the recognizer is retrained on mixed data "
+        "(v6) to find the cause of the gap between recorded and live accuracy.")
     b.figure(os.path.join(FIG, "fig_gantt.png"), 6.3,
              "Gantt chart of the project over ECE 414 (Fall 2026) and ECE 416 (Spring 2027). Completed tasks are "
              "dark; planned tasks are light, and those on the critical path have a heavy outline. Diamonds are the "
              "milestones of Table 26. Spring 2027 dates are approximate.")
     b.body(
-        "The three goals then proceed in parallel, as Section 6.2 requires. Goal 1 records the vocabulary with "
-        "Deaf signers, after consent and any IRB review, fine-tunes the recognizer on recordings from the device "
-        "camera and recalibrates the confidence threshold for it. Goal 2 tests the confirmation screen with the "
-        "paper prototype P2, then builds the sentence builder and interface, translation and speech output, and "
-        "the reply channel, first on laptops. Goal 3 sets up the Jetson (P3), tests landmark extraction on it "
-        "first, then deploys and optimizes all models, while the enclosure (P4) is designed and printed. In "
-        "April the whole team assembles P5, verifies it against Table 16 and validates it with Deaf ASL users at "
-        "a mock service counter (Section 7.7), and the results go into the ECE 416 report and demonstration.")
-
-    # ---------------------------------------------------------------- 10.3
+        "The goals then proceed in parallel. Goal 1 records the vocabulary with Deaf signers and fine-tunes and "
+        "recalibrates the recognizer for the device camera. Goal 2 tests the screen with the paper prototype P2 and "
+        "builds the sentence builder, translation, speech output and reply channel on laptops. Goal 3 sets up the "
+        "Jetson (P3), tests landmark extraction first, deploys and optimizes the models, and prints the enclosure "
+        "(P4). In April the team assembles P5, verifies it against Table 16 and validates it with Deaf ASL users.")
     b.heading(2, "10.3 Milestones and Critical Path")
-    b.body(
-        "Table 26 lists the six milestones. Each has a completion criterion that can be checked, so the team can "
-        "tell whether the project is on schedule. At each milestone the risks of Table 8 are reviewed again.")
+    b.body("Table 26 lists the six milestones, each with a completion criterion that can be checked; the risks of "
+           "Table 8 are reviewed again at each one.")
     b.table("Milestones of the project (spring dates approximate).",
             [600, 1450, 2150, 3660, 1500],
             ["No.", "Date", "Milestone", "Completion criterion", "Lead"],
@@ -275,36 +222,28 @@ def build(b):
               "report, demonstration and poster delivered", "Whole team"]],
             bold_first_col=True)
     b.body(
-        "The critical path, the chain of tasks with no slack, runs through the hardware: ordering the kit, "
-        "landmark extraction on the Jetson (M2), deployment and optimization of all models, assembly of P5 (M4), "
-        "verification (M5) and validation with Deaf users (M6). A delay in any of these delays the end of the "
-        "project. The software of Goals 1 and 2 is developed on laptops first and is therefore not on the "
-        "critical path, which gives it several weeks of slack. Two fallbacks protect the critical path. If "
-        "MediaPipe Holistic misses 15 frames/s at M2, separate pose and hand models are used instead (Table 8). "
-        "If P5 is late at M4, validation is done first in English only, and Turkish and Spanish are added "
-        "afterwards. The team tracks tasks in its GitHub repository and meets weekly to update the chart.")
+        "The critical path runs through the hardware: ordering the kit, landmark extraction on the Jetson (M2), "
+        "deployment of all models, assembly of P5 (M4), verification (M5) and validation (M6). The software of "
+        "Goals 1 and 2 is developed on laptops first and has several weeks of slack. If MediaPipe Holistic misses "
+        "15 frames/s at M2, separate pose and hand models are used (Table 8); if P5 is late at M4, validation starts "
+        "in English only. Tasks are tracked in the team's GitHub repository and reviewed at weekly meetings.")
 
     # ================================================================ 11
     b.heading(1, "11. Conclusion")
     b.body(
-        "We proposed a portable device that lets a Deaf American Sign Language user hold a short two-way "
-        "conversation at a service counter without an interpreter present. One camera captures the signer, the "
-        "device recognizes the signs and builds an English sentence, and only after the user confirms the "
-        "sentence does it speak it in English, Turkish or Spanish; the hearing person's reply is shown as text. "
-        "Everything runs offline on a Jetson Orin Nano, and when the device is unsure it asks the user instead of "
-        "guessing.")
+        "We proposed a portable, offline device that lets a Deaf ASL user hold a short two-way conversation at a "
+        "service counter when no interpreter is present: it recognizes the signs from one camera, speaks the "
+        "sentence in English, Turkish or Spanish only after the user confirms it, shows the hearing person's reply "
+        "as text, and asks the user instead of guessing when it is unsure.")
     b.body(
-        "The proposal rests on four points. First, the need is real: Deaf users often cannot get an interpreter, "
-        "and they are most willing to use automatic translation when going into a business {ref:1}. Second, the "
-        f"recognition is already good enough on recorded data: the v5 recognizer reaches {f1(R['v5_top1'])}% "
-        "top-1 accuracy on 134 words for 11 Deaf signers it has never seen, above the target of 75%, and with its "
-        f"calibrated threshold it answers by itself for {CAL['coverage']:.0f}% of signs with "
-        f"{CAL['error']:.1f}% errors among them. Third, the design fits the hardware: the measured models need about "
-        f"{SIM['mem_total_gb']:.1f} GB of the Jetson's 8 GB, and speech starts about 0.7 s after confirmation on "
-        "an ordinary 4-core processor, below the 1.2 s target. Fourth, the design is original and affordable: the "
-        "patents reviewed in Section 8 each have some of its features, but none combines offline processing, "
-        "confirmation before speech, abstention and multilingual output, and the prototype costs about $495–$665.")
-    b.body("Table 27 lists the tasks completed in ECE 414 and their results.")
+        "Four points support the proposal. The need is real, and Deaf users are most willing to use automatic "
+        f"translation in a business {{ref:1}}. Recognition already meets its target on recorded data: v5 reaches "
+        f"{f1(R['v5_top1'])}% top-1 accuracy on 134 words for 11 unseen Deaf signers, against a 75% target, and "
+        f"answers by itself for {CAL['coverage']:.0f}% of signs with {CAL['error']:.1f}% errors. The design fits the "
+        f"hardware: about {SIM['mem_total_gb']:.1f} GB of 8 GB and about 0.7 s from confirmation to speech on a "
+        "4-core processor. And it is original and affordable: no reviewed patent combines offline processing, "
+        "confirmation, abstention and multilingual speech, and the prototype costs about $495–$665. Table 27 lists "
+        "the tasks completed in ECE 414.")
     b.table("Tasks completed in ECE 414 and their results.",
             [2900, 6460],
             ["Task", "Result"],
@@ -326,20 +265,13 @@ def build(b):
               "and milestones (Section 10)"]],
             bold_first_col=True)
     b.body(
-        "The main open question is not accuracy on recorded data but use in the real world. The first live test "
-        "of v5 with a laptop camera was worse than v4, and nothing has yet run on the Jetson. ECE 416 therefore "
-        "starts with these two risks: the hardware is ordered in the winter break, landmark extraction is tested "
-        "on it first (M2), and the recognizer is fine-tuned and recalibrated on recordings from the device camera. "
-        "If the milestones of Table 26 are met, a complete device will be verified in April 2027 and validated "
-        "with Deaf ASL users before the final demonstration in May 2027.")
-    b.body(
-        "The outcome of the project will be a working, tested prototype of an offline sign-to-speech device and "
-        "honest measurements of how well it works for different signers. It will be used at service counters for "
-        "short, routine conversations when no interpreter is present, never in place of one. Deaf ASL users "
-        "benefit first, through more independence in everyday errands; businesses and public services benefit "
-        "through a low-cost way to communicate with Deaf and multilingual customers; and the design, with its "
-        "confirmation step and per-signer evaluation, shows how such technology can be built with Deaf users "
-        "rather than for them.")
+        "The main open question is real-world use: the first live test of v5 was worse than v4, and nothing has run "
+        "on the Jetson yet, so ECE 416 starts with these two risks. If the milestones of Table 26 are met, the "
+        "complete device will be verified in April 2027 and validated with Deaf ASL users before the final "
+        "demonstration in May 2027. The outcome will be a tested prototype with honest per-signer measurements, "
+        "used for routine counter conversations and never in place of an interpreter. Deaf ASL users gain "
+        "independence in everyday errands, businesses gain a low-cost way to serve Deaf and multilingual customers, "
+        "and the confirmation step shows how such technology can be built with Deaf users rather than for them.")
 
 
 def build_appendix(b):

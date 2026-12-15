@@ -299,6 +299,47 @@ class Builder:
                 if r.find(qn("w:rPr")) is None:
                     r.insert(0, copy.deepcopy(rpr))
 
+    def _find_para(self, prefix):
+        hits = [p for p in self.doc.paragraphs if p.text.startswith(prefix)]
+        if len(hits) != 1:
+            raise ValueError(f"{len(hits)} paragraphs start with {prefix!r}")
+        return hits[0]._p
+
+    def set_paragraph(self, prefix, text):
+        """Replace the whole text of the body paragraph that starts with `prefix` (used to condense Sections 3-6).
+        Keeps the paragraph's own formatting and the font of its first run; `text` uses the usual markup
+        (**bold**, *italic*, {cite:key}, {ref:N}); citations already numbered can be written as [N]."""
+        p = self._find_para(prefix)
+        first = p.find(qn("w:r"))
+        tmpl = first.find(qn("w:rPr")) if first is not None else None
+        for child in list(p):
+            if child.tag != qn("w:pPr"):
+                p.remove(child)
+        self.runs(p, text, size=24)
+        if tmpl is not None:  # carry over the run font (e.g. rFonts) of the original text
+            keep = [c for c in tmpl if c.tag in (qn("w:rFonts"), qn("w:color"), qn("w:lang"))]
+            for r in p.findall(qn("w:r")):
+                rpr = r.find(qn("w:rPr"))
+                if rpr is None:
+                    rpr = etree.Element(qn("w:rPr")); r.insert(0, rpr)
+                for c in reversed(keep):
+                    rpr.insert(0, copy.deepcopy(c))
+
+    def delete_paragraph(self, prefix):
+        p = self._find_para(prefix)
+        p.getparent().remove(p)
+
+    def delete_rows(self, tbl, rows, expect=None):
+        """Delete body rows (indices in the table, header = 0); expect = start of each row's first cell."""
+        trs = tbl.findall(qn("w:tr"))
+        for k, i in enumerate(sorted(rows, reverse=True)):
+            if expect is not None:
+                first = "".join(t.text or "" for t in trs[i].findall(qn("w:tc"))[0].iter(qn("w:t")))
+                want = dict(zip(sorted(rows), expect))[i]
+                if not first.startswith(want):
+                    raise ValueError(f"row {i} starts {first[:40]!r}, expected {want!r}")
+            tbl.remove(trs[i])
+
     def insert_row(self, tbl, before, texts):
         """Insert a body row before row index `before`, copying the formatting of the row above it."""
         rows = tbl.findall(qn("w:tr"))

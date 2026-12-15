@@ -24,8 +24,6 @@ REFERENCES = {
     "md_rates": "Maryland Division of Rehabilitation Services. DORS-approved vendors for American Sign Language "
                 "interpreting services. *Maryland State Department of Education*. Available: "
                 f"https://dors.maryland.gov/InDORS/Resources/Documents/ASL_Vendors.doc [{ACC}].",
-    "wiki_plc": "Wikipedia contributors. Product lifecycle. *Wikipedia, The Free Encyclopedia*, 2026. Available: "
-                f"https://en.wikipedia.org/wiki/Product_lifecycle [{ACC}].",
     "jetson_life": "NVIDIA. Jetson product lifecycle. *NVIDIA Developer*, 2026. Available: "
                    f"https://developer.nvidia.com/embedded/lifecycle [{ACC}].",
     "epa_batt": "U.S. Environmental Protection Agency. Used lithium-ion batteries. *EPA Recycling*, 2026. Available: "
@@ -33,8 +31,6 @@ REFERENCES = {
     "egrid": "U.S. Environmental Protection Agency. eGRID2022 summary tables. *Emissions & Generation Resource "
              "Integrated Database*, 2024. Available: https://www.epa.gov/system/files/documents/2024-01/"
              f"egrid2022_summary_tables.pdf [{ACC}].",
-    "wiki_gantt": "Wikipedia contributors. Gantt chart. *Wikipedia, The Free Encyclopedia*, 2026. Available: "
-                  f"https://en.wikipedia.org/wiki/Gantt_chart [{ACC}].",
 }
 
 f1 = lambda x: f"{x:.1f}"
@@ -122,7 +118,7 @@ def build(b):
     b.heading(2, "9.3 Product Lifecycle and Environmental Impact")
     b.body(
         "A product passes through introduction, growth, maturity and decline, and ends with the disposal of its "
-        "units {cite:wiki_plc}. We expect pilot units at NJIT and local counters in years 1–2, growth through a "
+        "units. We expect pilot units at NJIT and local counters in years 1–2, growth through a "
         "larger vocabulary, domain packs and more languages in years 2–4, maturity with cheaper modules in years "
         "4–6, and decline once continuous sign translation runs on phones. The main outside factor is the module: "
         "NVIDIA announces a Jetson end of life at least 8 months ahead and lists the Orin family until at least "
@@ -142,7 +138,7 @@ def build(b):
     b.heading(1, "10. Timeline and Milestones")
     b.body(
         "The project spans ECE 414 (Fall 2026, the proposal) and ECE 416 (Spring 2027, building and testing). "
-        "{fig:gantt} is the Gantt chart of both semesters {cite:wiki_gantt}. In the fall the proposal followed the "
+        "{fig:gantt} is the Gantt chart of both semesters. In the fall the proposal followed the "
         "course schedule, from the technical goals in September to the defense on 20 November and this report on "
         "15 December, while the laptop prototype P1, five recognizer versions and the timing of the language and "
         "speech models were completed. In the winter break the Jetson kit and parts are ordered and the recognizer "
@@ -224,9 +220,9 @@ def build_appendix(b):
         "logbook) and a computer-aided design (CAD) program for the enclosure (planned). Project management used "
         "GitHub issues and the commit history in place of Microsoft Project, with the schedule kept as the Gantt "
         "chart of {fig:gantt}. Simulation results are in Section 7.5 ({fig:results}). Manuals and technical "
-        "reports used in the design: the Jetson Orin Nano developer kit user guide {cite:nvidia_guide} and "
-        "specifications {cite:nvidia_specs}, the ONNX Runtime {cite:onnxruntime} and CTranslate2 "
-        "{cite:ctranslate2} documentation, and the NASA Systems Engineering Handbook {cite:nasa}.", indent=False)
+        "reports used in the design: the Jetson Orin Nano developer kit user guide {cite:nvidia_guide}, its "
+        "specifications {cite:nvidia_specs} and product lifecycle notice {cite:jetson_life}, and the IEEE 1012 "
+        "verification and validation standard {ref:26}.", indent=False)
     b.heading(2, "C. Logbook Excerpt: Sign Recognizer")
     b.table("Training record of the sign recognizer (top-1 accuracy on unseen signers).",
             [950, 1350, 2400, 2960, 1700],

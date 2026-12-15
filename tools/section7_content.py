@@ -18,20 +18,9 @@ REFERENCES = {
     "hyman": "Hyman, B. *Fundamentals of Engineering Design*, 2nd ed. Prentice Hall, Upper Saddle River, NJ, 2003.",
     "guo": "Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. On calibration of modern neural networks. "
            "*Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR*, 70, 1321–1330, 2017.",
-    "onnxruntime": "ONNX Runtime developers. ONNX Runtime: cross-platform, high performance ML inferencing and "
-                   "training accelerator. *GitHub repository*, 2026. Available: https://github.com/microsoft/onnxruntime "
-                   "[Accessed: 22-Oct-2026].",
     "nvidia_guide": "NVIDIA. Jetson Orin Nano Developer Kit user guide: hardware layout and quick start. "
                     "*NVIDIA Developer Documentation*, 2026. Available: "
                     "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/ [Accessed: 22-Oct-2026].",
-    "ctranslate2": "OpenNMT. CTranslate2: fast inference engine for Transformer models. *GitHub repository*, 2026. "
-                   "Available: https://github.com/OpenNMT/CTranslate2 [Accessed: 22-Oct-2026].",
-    "wiki_proto": "Wikipedia contributors. Prototype. *Wikipedia, The Free Encyclopedia*, 2026. Available: "
-                  "https://en.wikipedia.org/wiki/Prototype [Accessed: 22-Oct-2026].",
-    "wiki_vv": "Wikipedia contributors. Verification and validation. *Wikipedia, The Free Encyclopedia*, 2026. "
-               "Available: https://en.wikipedia.org/wiki/Verification_and_validation [Accessed: 22-Oct-2026].",
-    "nasa": "NASA. *NASA Systems Engineering Handbook*. NASA/SP-2016-6105 Rev2, National Aeronautics and Space "
-            "Administration, Washington, DC, 2016.",
 }
 
 
@@ -201,7 +190,7 @@ def build(b):
         "English; the microphone is muted while the device speaks.")
     b.body(
         "**Component Z: embedded platform (Goal 3).** All models must share the Jetson's 8 GB. They run with ONNX "
-        "Runtime {cite:onnxruntime} or TensorRT at reduced precision, Whisper is loaded only while the hearing person "
+        "Runtime or TensorRT at reduced precision, Whisper is loaded only while the hearing person "
         "speaks if memory runs short, and the power mode is chosen from measurements. The enclosure faces the camera "
         "and screen toward the Deaf user and the speaker and microphone toward the hearing person.")
 
@@ -243,8 +232,8 @@ def build(b):
         "will be re-validated with our own camera.")
     b.body(
         "**Language, speech and memory.** On a "
-        f"{B['cpu_threads']}-core processor ({cpu_label(B['cpu'])}), NLLB-200 converted to 8-bit with CTranslate2 "
-        f"{{cite:ctranslate2}} translates in {n['tr_int8_s']:.2f} s (Turkish) and {n['es_int8_s']:.2f} s (Spanish), and "
+        f"{B['cpu_threads']}-core processor ({cpu_label(B['cpu'])}), NLLB-200 converted to 8-bit with the CTranslate2 "
+        f"library translates in {n['tr_int8_s']:.2f} s (Turkish) and {n['es_int8_s']:.2f} s (Spanish), and "
         f"Piper produces the first audio within {p['first_max_s']:.2f} s, so speech starts about "
         f"{sim['lat_tr_s']:.1f} s after confirmation, within the 1.2 s budget even without the graphics processor. "
         f"Whisper small needs about {w['small_s_tr']:.1f} s per reply, with word error rates of "
@@ -255,8 +244,8 @@ def build(b):
     # ---------------------------------------------------------------- 7.6
     b.heading(2, "7.6 Prototyping Plan")
     b.body(
-        "Prototypes are early versions built to test a concept, grouped into categories by what they represent "
-        "{cite:wiki_proto}. We plan five, each in a different category and ordered by the risks of Table 8 "
+        "Prototypes are early versions built to test a concept, grouped into categories by what they represent. "
+        "We plan five, each in a different category and ordered by the risks of Table 8 "
         "(Table {tab:proto}): a *proof-of-principle* laptop recognizer (P1, built), a *user-experience* paper and "
         "Wizard-of-Oz screen (P2), a *functional bench* prototype on the Jetson (P3), a *form-study* enclosure (P4), "
         "and the *working prototype* (P5), first as an alpha and then a beta version.")
@@ -279,8 +268,8 @@ def build(b):
     b.heading(2, "7.7 Verification and Validation")
     b.body(
         "Verification asks whether the device meets its specifications; validation asks whether it meets its users' "
-        "needs {cite:wiki_vv}. Following IEEE 1012 {ref:26}, each requirement is verified by test (T), analysis (A), "
-        "inspection (I) or demonstration (D) {cite:nasa} (Table {tab:verif}), and Table {tab:vv} lists the "
+        "needs {ref:26}. Following IEEE 1012, each requirement is verified by test (T), analysis (A), "
+        "inspection (I) or demonstration (D) (Table {tab:verif}), and Table {tab:vv} lists the "
         "validation and qualification categories. Before any result is reported, its protocol and threshold are "
         "fixed in advance; the final validation uses P5 at a mock service counter with at least five Deaf and "
         "fluent ASL signers, measuring task completion, time per sentence, corrections and their opinion.")

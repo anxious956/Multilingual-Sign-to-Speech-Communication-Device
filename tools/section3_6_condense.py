@@ -362,7 +362,32 @@ def scale_figure(b, caption, factor):
         blank.getparent().remove(blank)
 
 
+def order_names_alphabetically(b):
+    """Cover page: team members in alphabetical order of last name (Cakici, Cakir, Hasanova, Simmons)."""
+    paras = [p._p for p in b.doc.paragraphs if p.text.startswith("Name(s):")]
+    def last_name(e):
+        name = "".join(e.itertext()).split("ID#")[0].replace("Name(s):", "").strip()
+        return name.split()[-1]
+    # swap only the runs: the last paragraph's properties hold the cover page's section break
+    from docx.oxml.ns import qn
+    contents = [[c for c in e if c.tag != qn("w:pPr")] for e in paras]
+    order = sorted(range(len(paras)), key=lambda i: last_name(paras[i]))
+    for e, content in zip(paras, contents):
+        for c in content:
+            e.remove(c)
+    for e, i in zip(paras, order):
+        for c in contents[i]:
+            e.append(c)
+    # the page break after the last name stays at the end of the cover page
+    breaks = [br for e in paras for br in e.iter(qn("w:br")) if br.get(qn("w:type")) == "page"]
+    for br in breaks:
+        br.getparent().remove(br)
+    if breaks:
+        paras[-1].findall(qn("w:r"))[-1].append(breaks[0])
+
+
 def update_earlier_sections(b):
+    order_names_alphabetically(b)
     # the patent drawing (Fig. 3) and its caption shrink so that they fit below Table 2 instead of leaving a gap
     scale_figure(b, "Fig. 3.", 0.72)
     b.replace_text("Fig. 3.", "sends data to a remote server, where features are extracted and signs are matched "

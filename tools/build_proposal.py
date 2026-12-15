@@ -389,6 +389,14 @@ class Builder:
             for r in last.findall(qn("w:r")):
                 prev.append(r)
             last.getparent().remove(last)
+        # with 1.15 spacing the abstract page has room for the TOC heading; keep the TOC on its own page (page 2)
+        toc_head = next(p for p in self.doc.paragraphs if p.text.strip().startswith("2. Table of Contents"))._p
+        ppr = toc_head.find(qn("w:pPr"))
+        if ppr is None:
+            ppr = etree.Element(qn("w:pPr")); toc_head.insert(0, ppr)
+        if ppr.find(qn("w:pageBreakBefore")) is None:
+            before = [c for c in ppr if c.tag in (qn("w:pStyle"), qn("w:keepNext"), qn("w:keepLines"))]
+            ppr.insert(ppr.index(before[-1]) + 1 if before else 0, etree.Element(qn("w:pageBreakBefore")))
         self._ensure_rpr()
         # with Sections 9-11 and the appendix it has 49 lines: single spacing and 10.5 pt keep it on page 2
         for p in self.doc.paragraphs:

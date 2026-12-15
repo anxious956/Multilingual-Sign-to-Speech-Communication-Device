@@ -388,6 +388,10 @@ def order_names_alphabetically(b):
 
 def update_earlier_sections(b):
     order_names_alphabetically(b)
+    # abstract: the device is for routine counter exchanges, not hospitals or schools (Sections 3.2, 5.2, 9.1)
+    b.replace_text("We propose a portable", "Intended for Deaf users, hospitals, schools and public services, where "
+                   "on-demand interpreters", "Intended for Deaf users at business and public-service counters, where "
+                   "interpreters")
     # the patent drawing (Fig. 3) and its caption shrink so that they fit below Table 2 instead of leaving a gap
     scale_figure(b, "Fig. 3.", 0.72)
     b.replace_text("Fig. 3.", "sends data to a remote server, where features are extracted and signs are matched "

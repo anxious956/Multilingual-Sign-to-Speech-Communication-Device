@@ -56,7 +56,8 @@ def update_earlier_sections(b):
 
     # Table 6: parts that the block diagram (block diagram) adds
     t6 = b.table_after_caption("Table 6.")
-    b.insert_row(t6, 9, ["DisplayPort-to-HDMI adapter, push button, LED and power switch",
+    b.insert_row(t6, 9, ["DisplayPort-to-High-Definition Multimedia Interface (HDMI) adapter, push button, "
+                          "light-emitting diode (LED) and power switch",
                          "Display connection, controls and power selection (Fig. {fig:block})", "10–25"])
     b.set_cell(t6, 10, 2, f"**{COST[0]}**", expect="485–640")
     b.replace_text("Economic constraints.", "about $485–$640, or about $120–$160 per team member",
@@ -210,7 +211,7 @@ def build(b):
         "Fig. {fig:block} shows the principal parts, grouped by the side of the counter they face; solid lines carry "
         "data and dashed lines power. All processing runs on the Jetson; the touchscreen is driven through a "
         "DisplayPort-to-HDMI adapter, the camera, microphone and speaker use USB 3.2, a push button and a recording "
-        "LED use GPIO pins, and the software sits on a 256 GB NVMe SSD {cite:nvidia_guide}. The Wi-Fi card is "
+        "LED use general-purpose input/output (GPIO) pins, and the software sits on a 256 GB NVMe SSD {cite:nvidia_guide}. The Wi-Fi card is "
         "removed and Ethernet unplugged, so offline operation can be checked by inspection. The estimated draw is "
         "about 20 W in normal use and 40 W at peak, so an optional 100 Wh battery would last about 4.5 h.")
     b.figure(os.path.join(FIG, "fig_hw_block_diagram.png"), 5.6,

@@ -36,14 +36,16 @@ STANDARDS = [
      "for each signer, calibration and risk–coverage curves [14] rather than a single average."),
     ("Description. This is the U.S. national safety standard",
      "Relevance to the project. The device is used close to people",
-     "*Description and relevance.* The U.S. safety standard for electronic equipment, harmonized with IEC 62368-1, "
+     "*Description and relevance.* The U.S. safety standard for electronic equipment, published by UL (Underwriters "
+     "Laboratories) as an American National Standards Institute (ANSI) standard and harmonized with International "
+     "Electrotechnical Commission (IEC) 62368-1, "
      "which specifies safeguards against electrical, thermal and fire hazards. We will use certified power supplies "
      "and batteries, keep the enclosure at a safe touch temperature and ventilate the module, so that a product "
      "could later be certified."),
     ("Description. This voluntary U.S. framework",
      "Relevance to the project. The framework matches",
      "*Description and relevance.* A voluntary framework from the National Institute of Standards and Technology "
-     "for managing AI risks through four functions: Govern, Map, Measure and Manage. We map where a recognition "
+     "(NIST) for managing AI risks through four functions: Govern, Map, Measure and Manage. We map where a recognition "
      "error can harm a user, measure it, and manage it through abstention and user confirmation (Section 6.3)."),
 ]
 
@@ -162,7 +164,7 @@ PARAGRAPHS = [
     ("The third goal is to run the complete system",
      "The third goal runs the complete system offline on an NVIDIA Jetson Orin Nano in a portable enclosure with a "
      "camera, touchscreen, microphone and speaker. The main challenge is that all models share the module's 8 GB of "
-     "memory and its GPU, so they will be converted to optimized runtimes such as ONNX Runtime or TensorRT. The "
+     "memory and its GPU, so they will be converted to optimized runtimes such as Open Neural Network Exchange (ONNX) Runtime or TensorRT. The "
      "targets are at least 15 frames per second for recognition, all models within memory, and a full conversation "
      "with networking disabled; the measured power draw in watts will decide between battery and wall power."),
     ("Each technical goal has a responsible team member",
@@ -326,16 +328,20 @@ TABLE8 = [
      "Background noise"),
     (11, 3, "Directional microphone; tuned voice-activity detection; model size chosen from tests",
      "Directional microphone"),
-    (12, 1, "MediaPipe Holistic may not run on the Jetson's ARM processor, or below 15 frames per second",
+    (12, 1, "MediaPipe Holistic may not run on the Jetson's Arm processor, or below 15 frames per second",
      "MediaPipe Holistic"),
     (12, 3, "Test it first after purchase; fall back to separate pose and hand models with TensorRT",
      "Test it in the first"),
-    (13, 1, "Models may not fit in 8 GB or meet 1.2 s; the estimates (4.4 GB; 0.71–0.73 s on a 4-core CPU) are "
-            "not yet measured on the Jetson", "All models may not"),
+    (13, 1, "Models may not fit in 8 GB or meet 1.2 s; the estimates (4.4 GB; 0.71–0.73 s on a 4-core "
+            "central processing unit, CPU) are not yet measured on the Jetson", "All models may not"),
     (13, 3, "Reduced precision (FP16 or INT8); load Whisper only when needed; store template phrases",
      "Reduced precision"),
     (16, 1, "Parts built by different members may not work together late in the project", "Parts built"),
     (16, 3, "Agree on the interfaces now; run an integration test at each milestone", "Agree on the data"),
+]
+TABLE6 = [
+    (2, 0, "Non-Volatile Memory Express (NVMe) solid-state drive (SSD), 256 GB", "NVMe solid-state"),
+    (3, 0, "Universal Serial Bus (USB) RGB camera, 1080p", "USB RGB camera"),
 ]
 TABLE8_DELETE = ([3, 4, 6, 8, 10, 14, 15, 17],
                  ["Goal 1: Signs outside", "Goal 1: Several signs", "Goal 1: Fingerspelling", "Goal 2: Signs to",
@@ -372,7 +378,7 @@ def update_earlier_sections(b):
         b.set_paragraph(prefix, text)
     for prefix in DELETE:
         b.delete_paragraph(prefix)
-    for caption, cells in (("Table 3.", TABLE3), ("Table 5.", TABLE5), ("Table 7.", TABLE7), ("Table 8.", TABLE8)):
+    for caption, cells in (("Table 3.", TABLE3), ("Table 5.", TABLE5), ("Table 6.", TABLE6), ("Table 7.", TABLE7), ("Table 8.", TABLE8)):
         tbl = b.table_after_caption(caption)
         for row, col, text, expect in cells:
             b.set_cell(tbl, row, col, text, expect=expect)

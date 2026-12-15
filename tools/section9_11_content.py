@@ -221,7 +221,12 @@ def build_appendix(b):
         "Python and PyTorch (training), MediaPipe Holistic (landmarks), ONNX "
         "Runtime and CTranslate2 (deployment and timing), NumPy and Matplotlib (calibration, simulations, figures "
         "and the Gantt chart), Google Colab and Kaggle (cloud GPUs), GitHub (version control, task tracking and "
-        "logbook) and a CAD program for the enclosure (planned).", indent=False)
+        "logbook) and a computer-aided design (CAD) program for the enclosure (planned). Project management used "
+        "GitHub issues and the commit history in place of Microsoft Project, with the schedule kept as the Gantt "
+        "chart of {fig:gantt}. Simulation results are in Section 7.5 ({fig:results}). Manuals and technical "
+        "reports used in the design: the Jetson Orin Nano developer kit user guide {cite:nvidia_guide} and "
+        "specifications {cite:nvidia_specs}, the ONNX Runtime {cite:onnxruntime} and CTranslate2 "
+        "{cite:ctranslate2} documentation, and the NASA Systems Engineering Handbook {cite:nasa}.", indent=False)
     b.heading(2, "C. Logbook Excerpt: Sign Recognizer")
     b.table("Training record of the sign recognizer (top-1 accuracy on unseen signers).",
             [950, 1350, 2400, 2960, 1700],

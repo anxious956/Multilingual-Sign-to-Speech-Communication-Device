@@ -39,7 +39,7 @@ def build(b):
         "This section reviews one research article, found with Google Scholar (https://scholar.google.com), and the "
         "four patents closest to the proposed device, found with Google Patents (https://patents.google.com), and "
         "explains how our proposal differs from each. Abstracts are quoted from Google Patents, where the legal "
-        "status was checked on 26 October 2026. Section 8.3 compares all of them with the proposed device.")
+        "status was checked on 26 October 2026.")
 
     # ---------------------------------------------------------------- 8.1 article
     b.heading(2, "8.1 Selected Article: ASL Citizen Dataset")
@@ -47,14 +47,13 @@ def build(b):
         "**Record.** \"ASL Citizen: A Community-Sourced Dataset for Advancing Isolated Sign Language Recognition\", "
         "by A. Desai, L. Berger, F. O. Minakov, V. Milan, C. Singh, K. Pumphrey, R. E. Ladner, H. Daumé III, "
         "A. X. Lu, N. Caselli and D. Bragg; *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023), "
-        "Datasets and Benchmarks Track, pp. 76893–76907 {ref:2}; ISBN 978-1-7138-9911-2; DOI 10.52202/075280-3360; "
+        "Datasets and Benchmarks Track, pp. 76893–76907 {ref:2}; International Standard Book Number (ISBN) 978-1-7138-9911-2; Digital Object Identifier (DOI) 10.52202/075280-3360; "
         "https://arxiv.org/abs/2304.05934.", indent=False)
     b.body(
         "**Description and difference.** The article introduces the first crowdsourced isolated-sign dataset "
         "collected with participants' consent: 83,399 webcam videos of 2,731 ASL signs from 52 Deaf and "
         "hard-of-hearing signers, split so that test signers are never seen in training. Its baselines reach 63.10% "
-        "top-1 accuracy with a video model (I3D) and 59.52% with a pose model (ST-GCN) on MediaPipe keypoints. The "
-        "data may be used for non-commercial research only. ASL Citizen is a dataset, not a device; it is the main "
+        "top-1 accuracy with a video model (Inflated 3D ConvNet, I3D) and 59.52% with a pose model (Spatial-Temporal Graph Convolutional Network, ST-GCN) on MediaPipe keypoints. ASL Citizen is a dataset, not a device; it is the main "
         "training and test data of our recognizer, whose v5 model reaches 86.6% top-1 accuracy on a 134-word "
         "service-counter subset for the same unseen signers (not directly comparable, since the article ranks all "
         "2,731 signs). Our proposal adds what a deployed device needs: an offline model on embedded hardware, "
@@ -82,7 +81,9 @@ def build(b):
         "but our device runs fully offline, uses a classifier with calibrated confidence, decides for each sign "
         "whether to accept it or show candidates, confirms every sentence before speaking, and speaks three "
         "languages with a reply channel. Because claim 1 covers pose-based recognition in general terms, a "
-        "commercial version would need a freedom-to-operate review (Section 6.2).")
+        "commercial version would need a freedom-to-operate review (Section 6.2). The patent also shows that "
+        "confirmation by the user already exists in the prior art, so our originality rests on combining it "
+        "with offline processing and calibrated abstention, not on confirmation alone.")
 
     # Patent 2: Avodah
     b.item_heading("Patent 2: Automated Sign Language Translation Using Multiple Input and Output Modalities (Avodah)")
@@ -104,7 +105,9 @@ def build(b):
         "dependent claims add facial grammar such as eyebrow movements and gaze. Its face-to-face layout is close to "
         "ours, but our device uses one ordinary RGB camera, which is cheaper and outside those claims; it is "
         "always offline rather than optionally; and it abstains when unsure and asks for confirmation before "
-        "speaking, which Avodah does not describe.")
+        "speaking, which Avodah does not describe. Avodah shows what extra sensors buy, namely depth and facial "
+        "grammar; our design accepts a smaller vocabulary of isolated signs in exchange for one low-cost camera, "
+        "a smaller enclosure and no network connection.")
 
     # Patent 3: Sorenson
     b.item_heading("Patent 3: Translating Sign Language Content into Word Content and Vice Versa (Sorenson)")
@@ -125,7 +128,8 @@ def build(b):
         "expressions, on a phone or on relay servers. It shows that a major relay provider is pursuing automatic "
         "translation. Its setting is a remote call and it relies on servers, while our device is a stand-alone, "
         "offline aid for face-to-face conversations; it aims at continuous translation, more ambitious than our "
-        "single-sign vocabulary, but describes no confidence threshold or confirmation step.")
+        "single-sign vocabulary, but describes no confidence threshold or confirmation step. It confirms that "
+        "established interpreting providers see a market for automatic sign translation.")
 
     # Patent 4: Bosch
     b.item_heading("Patent 4: System and Method for Automated Sign Language Recognition (Bosch)")
@@ -146,20 +150,18 @@ def build(b):
         "movement between signs, and a language model joins them so that phrases are recognized without pauses. "
         "Our device needs nothing worn, which suits the Deaf users surveyed, of whom only 38% were comfortable with "
         "wearables {ref:1}; it uses a neural network on camera landmarks and a rest pose between signs, and unlike "
-        "Bosch's one-way system it abstains, asks for confirmation and speaks several languages. An older, expired "
-        "patent by Hitachi {ref:21} recognized signs from gloves or a camera by pattern matching.")
+        "Bosch's one-way system it abstains, asks for confirmation and speaks several languages.")
 
     # ---------------------------------------------------------------- 8.3 comparison
     b.heading(2, "8.3 Originality and Comparison")
     b.body(
         "Table {tab:patcmp} compares the reviewed patents with the proposed device. Each feature of our design "
-        "exists somewhere in the prior art, but no reviewed system combines them, and none decides from a "
-        "calibrated confidence when to abstain. The originality of our proposal lies in this combination: fully "
-        "offline processing with one ordinary camera, calibrated abstention with confirmation of every sentence, "
-        "and multilingual speech with a reply channel in one stand-alone device, evaluated per signer.")
+        "exists somewhere in the prior art, but no reviewed system combines them: fully offline processing with "
+        "one ordinary camera, calibrated abstention, confirmation of every sentence, and multilingual speech with "
+        "a reply channel in one stand-alone device.")
     nd = "No"
     b.table("Comparison of the reviewed patents with the proposed device.",
-            [1860, 1500, 1500, 1500, 1500, 1500],
+            [2060, 1460, 1460, 1460, 1460, 1460],
             ["Feature", "Sign-Speak {ref:19}", "Avodah {ref:18}", "Sorenson {cite:sorenson}", "Bosch {ref:20}",
              "Proposed device"],
             [["Input", "One camera", "Several cameras, depth sensor", "Video from one device", "Gloves",
@@ -169,7 +171,6 @@ def build(b):
               "Pose, neural network"],
              ["Abstains when unsure", nd, nd, nd, nd, "Yes"],
              ["Confirmation before output", "Menu of three", nd, nd, nd, "Every sentence"],
-             ["Output", "Text", "Speech, text, avatar", "Voice or text", "Text or audio", "Speech in EN, TR, ES"],
-             ["Reply channel", nd, "Yes", "Yes", nd, "Yes"],
-             ["Status (Oct. 2026)", "Active to 2043", "Active", "Active to 2042", "Active", "—"]],
+             ["Output", "Text", "Speech, text, avatar", "Voice or text", "Text or audio", "Speech in three languages"],
+             ["Reply channel", nd, "Yes", "Yes", nd, "Yes"]],
             bold_first_col=True, key="patcmp")

@@ -87,7 +87,7 @@ def fig_flow():
     W = 13.7
     PT = 1 / (0.5 * 72)  # 1 unit = 0.5 in
     req = ("Design Objectives, Requirements, Specifications",
-           ["≥ 75% top-1 and ≥ 90% top-5 accuracy on signers not seen in training",
+           ["≥ 75% top-1 accuracy on signers not seen in training",
             "100–250 service-counter signs, chosen with Deaf ASL users",
             "< 1.2 s from confirmation to speech; English, Turkish, Spanish",
             "Fully offline; ≥ 15 frames/s; all models within 8 GB (Tables 1, 3)"])
@@ -315,28 +315,23 @@ def fig_results():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.7, 3.15), gridspec_kw=dict(width_ratios=[1.4, 1], wspace=0.32))
     xs = [0, 1, 2, 3, 4.6]
     rows = VERSIONS + [V5]
-    w = 0.36
-    for x, (n, t1, t5) in zip(xs, rows):
+    w = 0.55
+    for x, (n, t1, t5) in zip(xs, rows):  # top-1 only: the proposal reports overall (top-1) accuracy
         dark = n == "v5"
-        a1.bar(x - w / 2, t1, w, color=G1 if dark else "#8c8c8c", zorder=2)
-        a1.bar(x + w / 2, t5, w, color="#9a9a9a" if dark else G2, zorder=2)
-        a1.text(x - w / 2, t1 + 0.8, f"{t1:.1f}", ha="center", va="bottom", fontsize=6.8, rotation=90,
+        a1.bar(x, t1, w, color=G1 if dark else "#8c8c8c", zorder=2)
+        a1.text(x, t1 + 0.8, f"{t1:.1f}", ha="center", va="bottom", fontsize=7.4,
                 bbox=dict(fc="white", ec="none", pad=0.3))
-        a1.text(x + w / 2, t5 + 0.8, f"{t5:.1f}", ha="center", va="bottom", fontsize=6.8, rotation=90,
-                bbox=dict(fc="white", ec="none", pad=0.3))
-    for yv in (75, 90):
-        a1.axhline(yv, color=K, lw=0.9, ls=(0, (4, 2)), zorder=1)
+    a1.axhline(75, color=K, lw=0.9, ls=(0, (4, 2)), zorder=1)
     a1.axvline(3.8, color="#777777", lw=0.7)
     a1.set_xticks(xs, [r[0] for r in rows])
-    a1.set_ylim(40, 112); a1.set_xlim(-0.6, 5.1)
-    a1.set_ylabel("Accuracy on unseen signers (%)", fontsize=8.5)
+    a1.set_ylim(40, 100); a1.set_xlim(-0.6, 5.1)
+    a1.set_ylabel("Top-1 accuracy on unseen signers (%)", fontsize=8.5)
     a1.tick_params(labelsize=8)
     a1.text(1.5, -0.12, "Kaggle ISLR: 250 signs, 3 test signers", transform=a1.get_xaxis_transform(), ha="center",
             va="top", fontsize=7.4, style="italic")
     a1.text(4.6, -0.12, "ASL Citizen: 134 words,\n11 Deaf test signers", transform=a1.get_xaxis_transform(),
             ha="center", va="top", fontsize=7.4, style="italic")
-    a1.bar([0], [0], color="#8c8c8c", label="top-1"); a1.bar([0], [0], color=G2, label="top-5")
-    a1.plot([], [], color=K, lw=0.9, ls=(0, (4, 2)), label="targets: 75% top-1, 90% top-5")
+    a1.plot([], [], color=K, lw=0.9, ls=(0, (4, 2)), label="target: 75% top-1")
     a1.legend(loc="upper left", fontsize=7.2, frameon=False, ncol=1, bbox_to_anchor=(-0.02, 1.02), handlelength=1.6,
               columnspacing=1.0)
     a1.set_title("(a) Recognizer versions", fontsize=9, loc="left")

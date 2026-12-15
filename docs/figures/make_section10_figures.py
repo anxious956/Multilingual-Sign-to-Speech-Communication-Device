@@ -28,7 +28,7 @@ plt.rcParams.update({"font.family": "Liberation Serif", "font.size": 8.5, "axes.
                      "axes.linewidth": 0.8, "xtick.color": "#333333", "ytick.color": "#333333"})
 
 D = lambda s: dt.date.fromisoformat(s)
-TODAY = D("2026-12-14")
+TODAY = D("2026-12-15")
 SPRING_START = D("2027-01-19")
 
 # (label, start, end, state, critical); state: done / now / plan;  a string row is a group header
@@ -42,7 +42,7 @@ ROWS = [
     ("Design methodology, block diagram (Section 7)", "2026-10-14", "2026-10-28", "done", False),
     ("Literature review: article and patents (Section 8)", "2026-10-20", "2026-10-30", "done", False),
     ("Proposal defense (presentation, 20 Nov)", "2026-11-09", "2026-11-20", "done", False),
-    ("Proposal report (Sections 9–11, final edit)", "2026-11-23", "2026-12-18", "now", False),
+    ("Proposal report (Sections 9–11, final edit)", "2026-11-23", "2026-12-15", "done", False),
     "Winter break",
     ("Order Jetson kit and parts (Goal 3)", "2026-12-14", "2027-01-15", "plan", True),
     ("v6 mixed training; diagnose live gap (Goal 1)", "2026-12-14", "2027-01-29", "plan", False),
@@ -68,7 +68,7 @@ ROWS = [
 ]
 
 MILESTONES = [
-    ("M1", "2026-12-18"), ("M2", "2027-02-05"), ("M3", "2027-03-12"),
+    ("M1", "2026-12-15"), ("M2", "2027-02-05"), ("M3", "2027-03-12"),
     ("M4", "2027-04-09"), ("M5", "2027-04-23"), ("M6", "2027-05-07"),
 ]
 SPRING_BREAK = ("2027-03-14", "2027-03-21")   # approximate
@@ -116,7 +116,7 @@ def main():
         ax.text(D(d), -0.35 - 0.55, name, ha="center", va="bottom", fontsize=7.5, fontweight="bold")
         ax.axvline(D(d), color="#777777", lw=0.5, ls=(0, (2, 2)), zorder=1)
     ax.axvline(TODAY, color=K, lw=1.0, zorder=3)
-    ax.text(TODAY, n + 0.15, "14 Dec 2026 ", ha="right", va="top", fontsize=6.8, color=K)
+    ax.text(TODAY, n + 0.15, "15 Dec 2026 ", ha="right", va="top", fontsize=6.8, color=K)
     ax.xaxis.set_major_locator(mdates.MonthLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b\n%Y"))
     for t in ax.get_xticklabels():
@@ -126,13 +126,12 @@ def main():
     for s in ("left", "right", "bottom"):
         ax.spines[s].set_visible(False)
     handles = [Patch(fc=G1, ec="#666666", lw=0.6, label="Completed"),
-               Patch(fc="#7a7a7a", ec="#666666", lw=0.6, label="In progress"),
                Patch(fc=G2, ec="#666666", lw=0.6, label="Planned"),
                Patch(fc=G2, ec=K, lw=1.6, label="Planned, critical path"),
                Line2D([], [], marker="D", ls="none", color=K, ms=5.5, label="Milestone (M1–M6)"),
                Line2D([], [], color=K, lw=1.0, label="Today")]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=7.6,
-               bbox_to_anchor=(0.5, 0.0), handlelength=1.6, columnspacing=1.4)
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=7.6,
+               bbox_to_anchor=(0.5, 0.0), handlelength=1.6, columnspacing=1.0)
     out = os.path.join(HERE, "fig_gantt.png")
     fig.savefig(out, dpi=300)
     print("wrote", out)

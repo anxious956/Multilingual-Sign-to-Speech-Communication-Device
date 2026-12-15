@@ -537,6 +537,10 @@ def main():
     C9.build_appendix(b)
     b.toc()
     b.keep_intro_on_page_3()
+    # body text at 1.15 line spacing instead of 1.5 (the template sets no spacing), to keep the report short
+    for sp in doc.element.body.iter(qn("w:spacing")):
+        if sp.get(qn("w:line")) == "360" and sp.get(qn("w:lineRule")) in (None, "auto"):
+            sp.set(qn("w:line"), "276")
     b.references()
     doc.save(DST)
     tmp = tempfile.mkdtemp()

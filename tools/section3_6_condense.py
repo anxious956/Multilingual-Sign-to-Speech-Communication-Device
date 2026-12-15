@@ -3,8 +3,9 @@
 Runs last among the update_earlier_sections steps, so every rewrite keeps the edits made by the other content modules
 (Table 6 total, the Section 9.2/Appendix A pointer, the freedom-to-operate sentence, top-1-only targets). Section 3
 is trimmed to the five-page minimum the course requires; Sections 4-6 are cut by more than half. Headings, tables and
-figures stay, so their numbers do not change; Tables 3, 5, 7 and 8 get shorter cells, and Table 8 keeps the nine most
-important risks. Every reference cited in the base file is still cited, so the reference numbers do not change.
+figures stay, so their numbers do not change; Tables 3, 5 and 7 get shorter cells, and Table 8 is rebuilt in the
+template's risk-table format (one row per technical goal, one column per risk level) with the nine most important
+risks. Every reference cited in the base file is still cited, so the reference numbers do not change.
 Citations already numbered are written as [N].
 """
 
@@ -230,8 +231,9 @@ PARAGRAPHS = [
      "battery, so the Jetson power mode (15 W or 25 W) will be chosen from measurements; the enclosure must stay "
      "cool to the touch and electrically safe, and replaceable parts reduce electronic waste."),
     ("Each risk was rated",
-     "Each risk was rated by likelihood and impact using the levels in Table 7. Table 8 lists the main risks for "
-     "each task and how we will reduce them; the ratings draw on our preliminary experiments (Section 7)."),
+     "Each risk was rated by likelihood and impact using the levels in Table 7. Table 8 places the main risks of "
+     "each technical goal under their level, with how we will reduce them; the ratings draw on our preliminary "
+     "experiments (Section 7)."),
     ("The highest risks are",
      "The highest risks are the gap between recorded test data and live use with our own camera, and landmark "
      "extraction on the Jetson. Because the device abstains when unsure and speaks only confirmed sentences, lower "
@@ -304,48 +306,42 @@ TABLE7 = [
     (3, 2, "Monitor", "Monitored"),
 ]
 
-# Table 8: shorter cells for the rows that stay (indices before the deletion below)
-TABLE8 = [
-    (1, 1, "Accuracy with our own camera and users may stay below 75% top-1; on recorded data v5 reaches 86.6% on "
-           "11 unseen signers", "Accuracy with our own"),
-    (1, 3, "Merge signs that are signed the same, such as HURT and PAIN; fine-tune on our own recordings; abstain "
-           "when unsure", "Fine-tuning on ASL"),
-    (2, 1, "Top-1 accuracy ranges from 79% to 89% across the 11 test signers; the weakest has 12.9% error at the "
-           "chosen threshold", "Accuracy differs"),
-    (2, 3, "Test diverse Deaf signers and report accuracy for each; set the threshold on our own recordings",
-     "Test with diverse"),
-    (5, 1, "The first live webcam test of v5 was worse than v4; live input differs from the training videos",
-     "The first live test"),
-    (5, 3, "Compare the models on saved recordings; record and fine-tune on data from the device camera",
-     "Compare the models"),
-    (7, 1, "Recruiting participants and any IRB review may take long; some words are in neither dataset",
-     "Recruiting participants"),
-    (7, 3, "Contact the NJIT ASL community early; start from the draft list of 134 words", "Contact the NJIT"),
-    (9, 1, "NLLB-200 may translate short, informal phrases poorly; 4 of 20 test outputs had flaws",
-     "NLLB-200 may translate"),
-    (9, 3, "Store translations approved by native speakers; rate a fixed test set", "Check the template"),
-    (11, 1, "Background noise raises Whisper's word error rate (12.5% in Turkish even on clean speech)",
-     "Background noise"),
-    (11, 3, "Directional microphone; tuned voice-activity detection; model size chosen from tests",
-     "Directional microphone"),
-    (12, 1, "MediaPipe Holistic may not run on the Jetson's Arm processor, or below 15 frames per second",
-     "MediaPipe Holistic"),
-    (12, 3, "Test it first after purchase; fall back to separate pose and hand models with TensorRT",
-     "Test it in the first"),
-    (13, 1, "Models may not fit in 8 GB or meet 1.2 s; the estimates (4.4 GB; 0.71–0.73 s on a 4-core "
-            "central processing unit, CPU) are not yet measured on the Jetson", "All models may not"),
-    (13, 3, "Reduced precision (FP16 or INT8); load Whisper only when needed; store template phrases",
-     "Reduced precision"),
-    (16, 1, "Parts built by different members may not work together late in the project", "Parts built"),
-    (16, 3, "Agree on the interfaces now; run an integration test at each milestone", "Agree on the data"),
-]
 TABLE6 = [
     (2, 0, "Non-Volatile Memory Express (NVMe) solid-state drive (SSD), 256 GB", "NVMe solid-state"),
     (3, 0, "Universal Serial Bus (USB) RGB camera, 1080p", "USB RGB camera"),
 ]
-TABLE8_DELETE = ([3, 4, 6, 8, 10, 14, 15, 17],
-                 ["Goal 1: Signs outside", "Goal 1: Several signs", "Goal 1: Fingerspelling", "Goal 2: Signs to",
-                  "Goal 2: Speech output", "Goal 3: Power", "Goal 3: Hardware", "Project: Data"])
+# Table 8 in the template's format: one row per technical goal, one column per risk level (Table 7)
+RISK_TABLE = dict(
+    widths=[1380, 2140, 3540, 2300],
+    super_header=[("Technical goal", 1), ("Risk level", 3)],
+    header=["Technical goal", "Low", "Moderate", "High"],
+    bold_first_col=True,
+    rows=[
+        ["Goal 1: Sign recognition with abstention",
+         "—",
+         "**Accuracy with our camera and users** may fall below 75% top-1 (v5: 86.6% on recorded data). "
+         "*Response:* merge look-alike signs; fine-tune on our recordings; abstain when unsure.\n"
+         "**Signer differences:** 79–89% top-1 across the 11 test signers. *Response:* test diverse Deaf "
+         "signers; report accuracy for each.\n"
+         "**Vocabulary selection** with Deaf users may take long. *Response:* contact the NJIT ASL community early.",
+         "**Live input:** the first live test of v5 was worse than v4. *Response:* fine-tune on data from the "
+         "device camera."],
+        ["Goal 2: Confirmed multilingual speech and replies",
+         "—",
+         "**Translation:** NLLB-200 had flaws in 4 of 20 short test phrases. *Response:* use translations "
+         "approved by native speakers.\n"
+         "**Replies:** noise raises Whisper's word error rate (12.5% in Turkish even on clean speech). "
+         "*Response:* directional microphone.",
+         "—"],
+        ["Goal 3: Offline embedded integration",
+         "**Memory and latency:** estimated 4.4 GB of 8 GB and 0.71–0.73 s, not yet measured on the Jetson. "
+         "*Response:* FP16 or INT8 precision.",
+         "**Integration:** parts built by different members may not fit together. *Response:* agree on the "
+         "interfaces now; test at each milestone.",
+         "**Landmarks on the Jetson:** MediaPipe Holistic may run below 15 frames/s. *Response:* test it first; "
+         "fall back to separate pose and hand models."],
+    ],
+)
 
 
 def scale_figure(b, caption, factor):
@@ -378,11 +374,13 @@ def update_earlier_sections(b):
         b.set_paragraph(prefix, text)
     for prefix in DELETE:
         b.delete_paragraph(prefix)
-    for caption, cells in (("Table 3.", TABLE3), ("Table 5.", TABLE5), ("Table 6.", TABLE6), ("Table 7.", TABLE7), ("Table 8.", TABLE8)):
+    for caption, cells in (("Table 3.", TABLE3), ("Table 5.", TABLE5), ("Table 6.", TABLE6), ("Table 7.", TABLE7)):
         tbl = b.table_after_caption(caption)
         for row, col, text, expect in cells:
             b.set_cell(tbl, row, col, text, expect=expect)
-    b.delete_rows(b.table_after_caption("Table 8."), *TABLE8_DELETE)
+    b.replace_table("Table 8.", **RISK_TABLE)
+    b.replace_text("Table 8.", "Risk and uncertainty assessment for the project tasks.",
+                   "Risk table: risks of each technical goal by level, and our response.")
 
 
 def build(b):

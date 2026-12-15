@@ -232,6 +232,18 @@ class Builder:
         t = sub(r, "w:t"); t.text = f"Table {num}. "; t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
         self.runs(c, caption)
         self.insert(c)
+        tbl = self._table_xml(widths, header, rows, shade_rows, group_rows, bold_first_col, center_cols,
+                              total_row, caption=caption)
+        self.insert(tbl)
+        # small gap after the table, as in the rest of the proposal
+        gap = etree.Element(qn("w:p")); ppr = sub(gap, "w:pPr"); sub(ppr, "w:spacing", **{"w:after": 120})
+        self.insert(gap)
+        return num
+
+    def _table_xml(self, widths, header, rows, shade_rows=(), group_rows=(), bold_first_col=False,
+                   center_cols=(), total_row=False, caption="", super_header=None):
+        """Build a three-line table. `super_header` adds a first header row of (text, span) groups; a group
+        with span 1 whose text is the same as the header below it is merged vertically with it."""
         assert sum(widths) == 9360, (caption, sum(widths))
         tbl = etree.Element(qn("w:tbl"))
         tpr = sub(tbl, "w:tblPr")
@@ -252,11 +264,13 @@ class Builder:
                     sub(b, f"w:{side}", **{"w:val": "none", "w:sz": 0, "w:space": 0, "w:color": "FFFFFF"})
 
         def cell(tr, w, text, top, bottom, hdr=False, keep=True, shade=None, span=1, bold=False, italic=False,
-                 center=False):
+                 center=False, vmerge=None):
             tc = sub(tr, "w:tc"); tcpr = sub(tc, "w:tcPr")
             sub(tcpr, "w:tcW", **{"w:w": w, "w:type": "dxa"})
             if span > 1:
                 sub(tcpr, "w:gridSpan", **{"w:val": span})
+            if vmerge:
+                sub(tcpr, "w:vMerge", **({"w:val": "restart"} if vmerge == "restart" else {}))
             border(tcpr, top, bottom)
             if shade:
                 sub(tcpr, "w:shd", **{"w:val": "clear", "w:color": "auto", "w:fill": shade})
@@ -272,9 +286,24 @@ class Builder:
                     sub(ppr, "w:jc", **{"w:val": "center"})
                 self.runs(p, line, base_bold=hdr or bold, base_italic=italic)
 
+        merged = set()
+        if super_header:
+            tr = sub(tbl, "w:tr"); trpr = sub(tr, "w:trPr"); sub(trpr, "w:cantSplit"); sub(trpr, "w:tblHeader")
+            col = 0
+            for text, span in super_header:
+                w = sum(widths[col:col + span])
+                if span == 1 and text == header[col]:
+                    merged.add(col)
+                    cell(tr, w, text, 12, None, hdr=True, vmerge="restart")
+                else:
+                    cell(tr, w, text, 12, 4, hdr=True, span=span, center=True)
+                col += span
         tr = sub(tbl, "w:tr"); trpr = sub(tr, "w:trPr"); sub(trpr, "w:cantSplit"); sub(trpr, "w:tblHeader")
         for i, (w, h) in enumerate(zip(widths, header)):
-            cell(tr, w, h, 12, 4, hdr=True, center=i in center_cols)
+            if i in merged:
+                cell(tr, w, "", None, 4, hdr=True, vmerge="continue")
+            else:
+                cell(tr, w, h, None if super_header else 12, 4, hdr=True, center=i in center_cols)
         for ri, row in enumerate(rows):
             last = ri == len(rows) - 1
             tr = sub(tbl, "w:tr"); trpr = sub(tr, "w:trPr"); sub(trpr, "w:cantSplit")
@@ -287,11 +316,13 @@ class Builder:
             for ci, (w, text) in enumerate(zip(widths, row)):
                 cell(tr, w, text, top, bottom, keep=not last, shade=shade,
                      bold=(bold_first_col and ci == 0) or (total_row and last), center=ci in center_cols)
-        self.insert(tbl)
-        # small gap after the table, as in the rest of the proposal
-        gap = etree.Element(qn("w:p")); ppr = sub(gap, "w:pPr"); sub(ppr, "w:spacing", **{"w:after": 120})
-        self.insert(gap)
-        return num
+        return tbl
+
+    def replace_table(self, caption_prefix, **kw):
+        """Replace the table below an existing caption, keeping the caption and its number."""
+        old = self.table_after_caption(caption_prefix)
+        old.addprevious(self._table_xml(caption=caption_prefix, **kw))
+        old.getparent().remove(old)
 
     # ---- edits to the earlier sections (keep their formatting, change only the text)
     def table_after_caption(self, prefix):

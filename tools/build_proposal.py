@@ -73,6 +73,7 @@ class Builder:
         self.next_bm = max(ids) + 1
         self.cites = {}
         self.toc_entries = []
+        self.labels = {}           # "tab:key" / "fig:key" -> number
         self.toc_after_refs = []   # appendix headings, listed after "12. References" in the TOC
         self.appendix_start = None
         self.n_fig = 0
@@ -91,6 +92,8 @@ class Builder:
                 out.append(f"[{self.cites[k]}]")
             return ", ".join(out)
         text = re.sub(r"\{cite:([^}]+)\}", num, text)
+        # {tab:key} / {fig:key}: number of a table or figure built with that key, filled in by resolve_labels()
+        text = re.sub(r"\{(tab|fig):([\w-]+)\}", lambda m: f"\u27e6{m.group(1)}:{m.group(2)}\u27e7", text)
         return re.sub(r"\{ref:(\d+)\}", lambda m: f"[{m.group(1)}]", text)
 
     def runs(self, p, text, size=None, base_bold=False, base_italic=False):
@@ -133,6 +136,17 @@ class Builder:
         return e
 
     # ---- blocks
+    def resolve_labels(self):
+        """Replace the {tab:key}/{fig:key} placeholders everywhere with the numbers the tables and figures got."""
+        pat = re.compile("\u27e6((?:tab|fig):[\\w-]+)\u27e7")
+        for t in self.doc.element.body.iter(qn("w:t")):
+            if t.text and "\u27e6" in t.text:
+                def rep(m):
+                    if m.group(1) not in self.labels:
+                        raise KeyError(f"no table or figure with key {m.group(1)}")
+                    return str(self.labels[m.group(1)])
+                t.text = pat.sub(rep, t.text)
+
     def start_appendix(self):
         """From here on, blocks go after the reference list (at the end of the document), on a new page."""
         self.anchor = self.doc.element.body.find(qn("w:sectPr"))
@@ -180,9 +194,11 @@ class Builder:
         self.runs(p, text, size=24)
         self.insert(p)
 
-    def figure(self, path, width_in, caption):
+    def figure(self, path, width_in, caption, key=None):
         self.n_fig += 1
         num = FIRST_FIG + self.n_fig - 1
+        if key:
+            self.labels["fig:" + key] = num
         para = self.doc.add_paragraph()
         para.add_run().add_picture(path, width=Inches(width_in))
         p = para._p
@@ -205,9 +221,11 @@ class Builder:
         return num
 
     def table(self, caption, widths, header, rows, shade_rows=(), group_rows=(), bold_first_col=False,
-              center_cols=(), total_row=False):
+              center_cols=(), total_row=False, key=None):
         self.n_tab += 1
         num = FIRST_TAB + self.n_tab - 1
+        if key:
+            self.labels["tab:" + key] = num
         c = self.para_like(self.t_tabcap)
         r = sub(c, "w:r"); rpr = sub(r, "w:rPr"); sub(rpr, "w:b"); sub(rpr, "w:bCs")
         t = sub(r, "w:t"); t.text = f"Table {num}. "; t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
@@ -584,6 +602,7 @@ def main():
     for c in SECTIONS:
         c.build(b)
     C9.build_appendix(b)
+    b.resolve_labels()
     b.toc()
     b.keep_intro_on_page_3()
     # body text at 1.15 line spacing instead of 1.5 (the template sets no spacing), to keep the report short

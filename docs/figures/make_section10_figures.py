@@ -33,38 +33,27 @@ SPRING_START = D("2027-01-19")
 
 # (label, start, end, state, critical); state: done / now / plan;  a string row is a group header
 ROWS = [
-    "ECE 414, Fall 2026: proposal (whole team)",
-    ("Team, title and technical goals", "2026-09-01", "2026-09-24", "done", False),
-    ("Introduction, impact and ethics (Sections 3–5)", "2026-09-17", "2026-10-01", "done", False),
-    ("Standards, constraints and risk (Section 6)", "2026-10-01", "2026-10-14", "done", False),
-    ("P1: laptop recognizer v1–v5 (Goal 1)", "2026-09-28", "2026-10-22", "done", False),
-    ("Timing of translation and speech models (Goal 2)", "2026-10-15", "2026-10-22", "done", False),
-    ("Design methodology, block diagram (Section 7)", "2026-10-14", "2026-10-28", "done", False),
-    ("Literature review: article and patents (Section 8)", "2026-10-20", "2026-10-30", "done", False),
-    ("Proposal defense (presentation, 20 Nov)", "2026-11-09", "2026-11-20", "done", False),
-    ("Proposal report (Sections 9–11, final edit)", "2026-11-23", "2026-12-15", "done", False),
+    "ECE 414, Fall 2026 (whole team)",
+    ("Goals, introduction, impact, ethics (Sections 3–5)", "2026-09-01", "2026-10-02", "done", False),
+    ("Standards, constraints, risk; design (Sections 6–7)", "2026-10-01", "2026-10-28", "done", False),
+    ("P1 laptop recognizer v1–v5; model timing", "2026-09-28", "2026-10-22", "done", False),
+    ("Literature review (Section 8)", "2026-10-20", "2026-10-30", "done", False),
+    ("Proposal defense, 20 Nov", "2026-11-02", "2026-11-20", "done", False),
+    ("Proposal report, 15 Dec", "2026-11-23", "2026-12-15", "done", False),
     "Winter break",
-    ("Order Jetson kit and parts (Goal 3)", "2026-12-14", "2027-01-15", "plan", True),
-    ("v6 mixed training; diagnose live gap (Goal 1)", "2026-12-14", "2027-01-29", "plan", False),
-    "ECE 416, Spring 2027: Goal 1, sign recognition (A. Hasanova)",
-    ("Vocabulary with Deaf users; consent and recordings", "2027-01-25", "2027-03-12", "plan", False),
-    ("Fine-tune on own-camera recordings", "2027-02-15", "2027-03-26", "plan", False),
-    ("Recalibrate threshold for the device camera", "2027-03-22", "2027-04-02", "plan", False),
-    "Goal 2, language and speech (D. Cakir, Z. H. Cakici)",
-    ("P2: paper and Wizard-of-Oz screen tests", "2027-01-25", "2027-02-12", "plan", False),
-    ("Sentence builder and touchscreen interface", "2027-01-19", "2027-02-26", "plan", False),
-    ("Translation and speech output (TR, ES)", "2027-02-08", "2027-03-12", "plan", False),
-    ("Reply channel: speech recognition", "2027-02-22", "2027-04-02", "plan", False),
-    "Goal 3, embedded integration (M. Simmons)",
-    ("P3: Jetson setup; MediaPipe at ≥ 15 frames/s", "2027-01-19", "2027-02-05", "plan", True),
-    ("Deploy and optimize all models (ONNX, TensorRT)", "2027-02-08", "2027-04-02", "plan", True),
-    ("P4: enclosure design and 3D printing", "2027-02-15", "2027-03-26", "plan", False),
-    ("Power, temperature and battery tests", "2027-03-22", "2027-04-09", "plan", False),
-    "Whole team",
+    ("Order Jetson kit and parts", "2026-12-15", "2027-01-15", "plan", True),
+    ("v6 mixed training; live-gap diagnosis", "2026-12-15", "2027-01-29", "plan", False),
+    "ECE 416, Spring 2027",
+    ("G1: vocabulary recordings, fine-tuning, threshold", "2027-01-25", "2027-04-02", "plan", False),
+    ("G2: P2 screen tests; sentence builder, interface", "2027-01-19", "2027-02-26", "plan", False),
+    ("G2: translation, speech output, reply channel", "2027-02-08", "2027-04-02", "plan", False),
+    ("G3: P3 Jetson setup; MediaPipe ≥ 15 frames/s", "2027-01-19", "2027-02-05", "plan", True),
+    ("G3: deploy and optimize all models", "2027-02-08", "2027-04-02", "plan", True),
+    ("G3: P4 enclosure; power and heat tests", "2027-02-15", "2027-04-09", "plan", False),
     ("P5 alpha: assembly and integration", "2027-03-29", "2027-04-09", "plan", True),
-    ("Verification against Table 16", "2027-04-05", "2027-04-23", "plan", True),
+    ("Verification", "2027-04-05", "2027-04-23", "plan", True),
     ("P5 beta: validation with Deaf ASL users", "2027-04-19", "2027-04-30", "plan", True),
-    ("Final report, demonstration and poster", "2027-04-19", "2027-05-07", "plan", True),
+    ("Final report and demonstration", "2027-04-19", "2027-05-07", "plan", True),
 ]
 
 MILESTONES = [
@@ -77,8 +66,8 @@ WINTER = ("2026-12-19", "2027-01-18")
 
 def main():
     n = len(ROWS)
-    fig = plt.figure(figsize=(6.5, 7.6))
-    ax = fig.add_axes([0.40, 0.075, 0.585, 0.87])
+    fig = plt.figure(figsize=(6.5, 5.0))
+    ax = fig.add_axes([0.40, 0.11, 0.585, 0.80])
     x0, x1 = D("2026-08-31"), D("2027-05-17")
     ax.set_xlim(x0, x1)
     ax.set_ylim(n + 0.6, -1.6)

@@ -54,7 +54,7 @@ def update_earlier_sections(b):
     """Bring Tables 6 and 8 (Section 6) and their text in line with the results reported in Section 7."""
     r, w, sim = B["recognizer"], B["whisper"], B["simulation"]
 
-    # Table 6: parts that the block diagram (Fig. 6) adds
+    # Table 6: parts that the block diagram (block diagram) adds
     t6 = b.table_after_caption("Table 6.")
     b.insert_row(t6, 9, ["DisplayPort-to-HDMI adapter, push button, LED and power switch",
                          "Display connection, controls and power selection (Fig. {fig:block})", "10–25"])

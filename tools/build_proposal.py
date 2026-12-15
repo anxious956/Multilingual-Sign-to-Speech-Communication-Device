@@ -32,8 +32,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import section7_content as C7  # noqa: E402
 import section8_content as C8  # noqa: E402
 import section9_11_content as C9  # noqa: E402
+import section3_6_condense as C36  # noqa: E402
 
-SECTIONS = (C7, C8, C9)
+SECTIONS = (C7, C8, C9, C36)
 REFERENCES = {k: v for c in SECTIONS for k, v in c.REFERENCES.items()}
 FIRST_FIG, FIRST_TAB = 5, 9  # Sections 3-6 have Figs. 1-4 and Tables 1-8
 

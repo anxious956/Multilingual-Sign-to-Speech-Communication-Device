@@ -216,8 +216,9 @@ def build_appendix(b):
              ["Multimeter, bench supply, infrared thermometer", "Power and temperature tests", "NJIT ECE lab"],
              ["3D printer", "Enclosure (P4)", "NJIT makerspace"]],
             group_rows=(0, 7), key="parts")
+    b.heading(2, "B. Modern Engineering Tools")
     b.body(
-        "**B. Modern engineering tools.** Python and PyTorch (training), MediaPipe Holistic (landmarks), ONNX "
+        "Python and PyTorch (training), MediaPipe Holistic (landmarks), ONNX "
         "Runtime and CTranslate2 (deployment and timing), NumPy and Matplotlib (calibration, simulations, figures "
         "and the Gantt chart), Google Colab and Kaggle (cloud GPUs), GitHub (version control, task tracking and "
         "logbook) and a CAD program for the enclosure (planned).", indent=False)

@@ -215,7 +215,7 @@ def build(b):
         "never seen in training. v1–v4 were trained on the Kaggle data (250 signs) and added augmentation, the "
         f"Kaggle first-place recipe and hand-shape features; v4 reached {f1(r['v4_top1'])}%, short of the 75% target. "
         "v5 is v4 fine-tuned on a 134-word service-counter vocabulary of ASL Citizen and reaches "
-        f"{f1(r['v5_top1'])}% on its 11 Deaf test signers (from scratch: {f1(r['scratch_top1'])}%), and the spread "
+        f"{f1(r['v5_top1'])}% on its 11 test signers, all Deaf or hard of hearing (from scratch: {f1(r['scratch_top1'])}%), and the spread "
         "between signers shrank from 46–79% to 79–89% (Fig. {fig:results}(b)). P1 runs at about 20 frames/s on a "
         f"laptop, and the recognizer needs only {f1(r['ort_ms_1t'])} ms per sign on one processor core. The first "
         "live test of v5 was, however, worse than v4, so recordings from our own camera are part of the accuracy "

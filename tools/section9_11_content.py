@@ -22,7 +22,7 @@ REFERENCES = {
                 f"30 April 2021. *SF.gov*, 2022. Available: https://sf.gov/sites/default/files/2022-08/"
                 f"ASL%20Vendor%20Information04.30.2021%20revised_0.pdf [{ACC}].",
     "md_rates": "Maryland Division of Rehabilitation Services. DORS-approved vendors for American Sign Language "
-                "interpreting services. *Maryland State Department of Education*. Available: "
+                "interpreting services. *Maryland State Department of Education*, n.d. Available: "
                 f"https://dors.maryland.gov/InDORS/Resources/Documents/ASL_Vendors.doc [{ACC}].",
     "jetson_life": "NVIDIA. Jetson product lifecycle. *NVIDIA Developer*, 2026. Available: "
                    f"https://developer.nvidia.com/embedded/lifecycle [{ACC}].",
@@ -72,7 +72,7 @@ def build(b):
         "a commercial product prototype. A product would put the Jetson module on a custom carrier board, replace "
         "the data and models licensed for non-commercial use only (Section 6.2) with recordings of paid, consenting "
         "Deaf signers and a commercially licensed translation, and pass UL 62368-1 [28] and FCC authorization. "
-        "{tab:compete} compares it with today's alternatives. It does not compete with interpreters for medical, "
+        "Table {tab:compete} compares it with today's alternatives. It does not compete with interpreters for medical, "
         "legal or other important conversations, which the ADA still covers [22]; it is an aid for short, routine "
         "exchanges at a counter where no interpreter is present.")
     b.table("Competition and alternative solutions at a service counter.",
@@ -93,7 +93,7 @@ def build(b):
 
     b.heading(2, "9.2 Fabrication Cost, Selling Price and Target Customers")
     b.body(
-        "{tab:cost} compares the parts cost of the prototype with the team's estimate for a first batch of 100 "
+        "Table {tab:cost} compares the parts cost of the prototype with the team's estimate for a first batch of 100 "
         "units: the same parts bought in quantity, a custom carrier board, about one hour of assembly and testing "
         "per unit, and certification costs shared over the batch, with the battery as an optional accessory. A "
         "first-batch unit costs about $525–$760 and later units about $425–$560. We estimate a selling price of "
@@ -138,7 +138,7 @@ def build(b):
     b.heading(1, "10. Timeline and Milestones")
     b.body(
         "The project spans ECE 414 (Fall 2026, the proposal) and ECE 416 (Spring 2027, building and testing). "
-        "{fig:gantt} is the Gantt chart of both semesters. In the fall the proposal followed the "
+        "Fig. {fig:gantt} is the Gantt chart of both semesters. In the fall the proposal followed the "
         "course schedule, from the technical goals in September to the defense on 20 November and this report on "
         "15 December, while the laptop prototype P1, five recognizer versions and the timing of the language and "
         "speech models were completed. In the winter break the Jetson kit and parts are ordered and the recognizer "
@@ -147,7 +147,7 @@ def build(b):
         "validates P5 in April.")
     b.figure(os.path.join(FIG, "fig_gantt.png"), 6.0,
              "Gantt chart of the project over ECE 414 and ECE 416. Dark bars are completed; light bars are planned, "
-             "and those on the critical path have a heavy outline. Diamonds are the milestones of {tab:milestones}. "
+             "and those on the critical path have a heavy outline. Diamonds are the milestones of Table {tab:milestones}. "
              "Spring 2027 dates are approximate.", key="gantt")
     b.table("Milestones (spring dates approximate).",
             [600, 1400, 2400, 4960],
@@ -158,7 +158,7 @@ def build(b):
              ["M3", "12 Mar 2027", "Bench prototype end to end", "Signs → confirmed sentence → speech in three "
               "languages on the Jetson"],
              ["M4", "9 Apr 2027", "P5 alpha", "All software in the enclosure; latency measured"],
-             ["M5", "23 Apr 2027", "Verification complete", "All requirements of {tab:verif} checked"],
+             ["M5", "23 Apr 2027", "Verification complete", "All requirements of Table {tab:verif} checked"],
              ["M6", "7 May 2027", "Final demonstration", "Validation with Deaf ASL users; ECE 416 report"]],
             bold_first_col=True, key="milestones")
     b.body(
@@ -176,7 +176,7 @@ def build(b):
         "In ECE 414 we defined three goals with measurable targets, reviewed standards, constraints and risks, "
         "designed the system and its validation, reviewed the related article and patents, and built the first "
         f"prototype. The evidence supports the design: v5 reaches {f1(R['v5_top1'])}% top-1 accuracy on 134 words "
-        f"for 11 unseen Deaf signers (target 75%) and answers by itself for {CAL['coverage']:.0f}% of signs with "
+        f"for 11 unseen signers (target 75%) and answers by itself for {CAL['coverage']:.0f}% of signs with "
         f"{CAL['error']:.1f}% errors; the models need about {SIM['mem_total_gb']:.1f} GB of 8 GB and about 0.7 s "
         "from confirmation to speech; no reviewed patent combines offline processing, confirmation, abstention and "
         "multilingual speech; and the prototype costs about $495–$665.")
@@ -219,7 +219,7 @@ def build_appendix(b):
         "and the Gantt chart), Google Colab and Kaggle (cloud GPUs), GitHub (version control, task tracking and "
         "logbook) and a computer-aided design (CAD) program for the enclosure (planned). Project management used "
         "GitHub issues and the commit history in place of Microsoft Project, with the schedule kept as the Gantt "
-        "chart of {fig:gantt}. Simulation results are in Section 7.5 ({fig:results}). Manuals and technical "
+        "chart of Fig. {fig:gantt}. Simulation results are in Section 7.5 (Fig. {fig:results}). Manuals and technical "
         "reports used in the design: the Jetson Orin Nano developer kit user guide {cite:nvidia_guide}, its "
         "specifications {cite:nvidia_specs} and product lifecycle notice {cite:jetson_life}, and the IEEE 1012 "
         "verification and validation standard {ref:26}.", indent=False)
@@ -236,7 +236,7 @@ def build_appendix(b):
             bold_first_col=True, key="train")
     b.heading(2, "D. Team Meeting Log")
     b.body(
-        "The team did not keep formal minutes. {tab:meet} was reconstructed afterwards from the dates and contents "
+        "The team did not keep formal minutes. Table {tab:meet} was reconstructed afterwards from the dates and contents "
         "of the commits in the team's GitHub repository.", indent=False)
     b.table("Team meeting log, reconstructed from the repository history.",
             [1500, 2500, 5360],

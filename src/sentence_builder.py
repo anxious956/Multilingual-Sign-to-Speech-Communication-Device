@@ -185,6 +185,9 @@ problem / {who} have problem / have problem {who} -> {who} [have|has] a problem.
 problem what / what problem -> What is the problem?
 right -> That is right.
 finish / me finish -> I am finished.
+thankyou finish -> Thank you, I am finished.
+drink water / water drink -> I would like some water.
+drink coffee / coffee drink -> I would like a coffee.
 wait / you wait -> Can you wait a moment?
 same -> The same, please.
 more -> Can I have more?

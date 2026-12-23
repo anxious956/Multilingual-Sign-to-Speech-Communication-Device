@@ -50,6 +50,8 @@ PHRASES = {
     "your name what": "What is your name?",
     "nice meet you": "Nice to meet you.",
     "good morning": "Good morning.",
+    "drink water please": "I would like some water, please.",
+    "thankyou finish": "Thank you, I am finished.",
     "need more time": "I need more time.",
     "bus when": "When is the bus?",
     "me hurt": "I am in pain.",

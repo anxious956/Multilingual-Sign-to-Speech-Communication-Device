@@ -1,4 +1,4 @@
-# Current yardstick: signs | intended meaning. Do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
+# Partly used up, see blind_sequences_3.txt: signs | intended meaning. Do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
 # First score, 23 Dec 2026: 27 of 60 had a template (20 before the short-gap templates).
 # Two lines (friend my deaf, appointment my when) then prompted the MY/YOUR rule, and four
 # (hospital go yesterday, phone sell you, ticket buy how, ticket me buy yesterday) the action-order rule: leave them out.

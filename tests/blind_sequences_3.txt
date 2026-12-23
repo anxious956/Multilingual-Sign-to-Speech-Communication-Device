@@ -1,0 +1,62 @@
+# Current yardstick: signs | intended meaning. Do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
+# Scored once, 23 Dec 2026, templates at 957099e: 34 of 60 had a template; 25 of the 50 not in any earlier test.
+interpreter ready | Is the interpreter ready? / The interpreter is ready.
+sign where | Where do I sign? / Where is the sign?
+office open | Is the office open? / The office is open.
+your office which | Which office is yours?
+meet finish when | When does the meeting finish?
+door open not | The door won't open. / The door is not open.
+name my write | Should I write my name? / I'll write my name.
+address my change finish | My address has changed.
+interpreter me need tomorrow | I need an interpreter tomorrow.
+call not email please | Please don't call me, email me.
+appointment my morning change afternoon please | Please change my morning appointment to the afternoon.
+me deaf phone not write please | I'm deaf, so I can't use the phone. Please write it down.
+medicine finish | I've finished my medicine. / Is the medicine finished?
+hurt here | It hurts here.
+nurse who | Who is the nurse?
+pain start yesterday | The pain started yesterday.
+doctor name what | What is the doctor's name?
+medicine same again | I'd like the same medicine again. / Is it the same medicine again?
+mother hospital stay | My mother is staying in the hospital.
+medicine me take when | When do I take the medicine?
+pain more bad now | The pain is worse now.
+father sick doctor need | My father is sick. He needs a doctor.
+yesterday medicine take now sick more | I took the medicine yesterday, and now I feel sicker.
+wait hour finish doctor come when | I've already waited an hour. When is the doctor coming?
+more water | More water, please. / Would you like more water?
+coffee small | A small coffee, please.
+creditcard ok | Is a credit card OK? / A credit card is OK.
+price change why | Why did the price change?
+bag not need | I don't need a bag.
+cheap more have | Do you have a cheaper one?
+you sell phone | Do you sell phones?
+water cost more why | Why does the water cost more?
+coffee want eat no | I want a coffee, but nothing to eat.
+shop close time what | What time does the shop close?
+money give you finish change where | I already gave you the money. Where is my change?
+yesterday phone me buy start not | I bought a phone yesterday, and it won't start.
+train leave | Has the train left? / The train is leaving.
+bus which | Which bus is it?
+stop here | Please stop here. / Does it stop here?
+ticket find not | I can't find my ticket.
+bus time different | The bus time is different. / Is the bus time different?
+bus wait where | Where do I wait for the bus?
+train slow today | The train is slow today. / Is the train slow today?
+hospital go bus which | Which bus goes to the hospital?
+bag my leave bus | I left my bag on the bus.
+left right which go | Should I go left or right?
+ticket me have train come not | I have a ticket, but the train didn't come.
+tomorrow train leave time what | What time does the train leave tomorrow?
+nice day | It's a nice day. / Have a nice day.
+you deaf | Are you deaf? / You are deaf.
+sign slow | Please sign slowly.
+family your how | How is your family?
+friend come later | My friend is coming later. / Is your friend coming later?
+you know sign | Do you know sign language?
+meet again soon | Let's meet again soon. / See you again soon.
+he me know not | I don't know him.
+you me same name | You and I have the same name.
+morning coffee me need | I need coffee in the morning.
+my mother deaf father hearing | My mother is deaf and my father is hearing.
+sorry me understand not again slow | Sorry, I don't understand. Please say it again slowly.

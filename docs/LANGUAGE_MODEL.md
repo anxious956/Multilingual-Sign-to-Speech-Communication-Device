@@ -1,6 +1,6 @@
 # Language model for signs without a template (Goal 2)
 
-When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead. They cover the phrases they were written for, but only 27 of 60 sequences (45%) of the newest blind set. See Results and After more templates.
+When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead. They cover the phrases they were written for, but only half of the new sequences in the newest blind set (25 of 50). See Results and After more templates.
 
 ## What it must do
 
@@ -131,7 +131,33 @@ The second set, `tests/blind_sequences_2.txt`, has 60 sequences with their inten
 - **MY and YOUR after the noun are now accepted** (`friend my deaf` → "My friend is deaf."), unless another noun follows (`doctor my mother sick` stays as signs). The set now gives 29 of 60, but the two new ones prompted the rule. Without those two it is still 27 of 58 (47%), so the rule gained nothing on the lines it was not written for.
 - **The action may now follow its object or place, and the person may come between or after them** (`ticket me buy yesterday` → "I bought a ticket yesterday.", `phone sell you` → "Do you sell phones?"). This reordering is tried only when no template fits, so sentences that already worked do not change. `mother call` stays as signs, because it is not clear who calls whom. The set now gives 33 of 60, but the four new ones prompted the rule. Without all six lines used so far it is 27 of 54, the same 27 as before.
 - No fluent signer has checked these sequences, so real signing may score differently.
-- Apart from those six lines this set stays unfixed as the yardstick. Once more templates are written because of it, a new one is needed.
+- Two of the 60 lines were already in older tests. Without them the first score is 25 of 58 (43%).
+
+## Third blind set, 23 Dec 2026
+
+`tests/blind_sequences_3.txt`: 60 sequences by a separate AI agent with the same brief. It opened only the word list, but its start-up context showed it three examples of earlier fixes (`bus not come`, `friend my deaf`, `appointment my when`). Scored once with the templates frozen at 957099e; nothing was changed afterwards.
+
+By chance 10 of the 60 were already in older tests, so **the number to quote is 25 of the 50 new ones (50%)**. All 60 give 34.
+
+| Templates | 50 new sequences with a sentence |
+|---|---|
+| Before the short gaps | 20 |
+| With the short gaps | 21 |
+| With MY / YOUR after the noun | 24 |
+| With the action after its object | 25 |
+
+| Length (all 60) | With a sentence |
+|---|---|
+| 2 signs | 14 of 15 |
+| 3 signs | 11 of 20 |
+| 4 signs | 6 of 15 |
+| 5 or 6 signs | 3 of 10 |
+
+- One reader judged the 34 sentences: 31 right, 1 doubtful, 2 wrong. Of the 25 new ones: 22 right, 1 doubtful, 2 wrong.
+- Wrong: `coffee small` ("a small coffee, please") → "The coffee is small." and `name my write` ("should I write my name?") → "Can you write down my name?" The second one had no sentence before the MY / YOUR rule. Doubtful: `medicine me take when` → "When can I take some medicine?"
+- The misses are mostly longer messages with two thoughts, `more` as a comparison (`water cost more why`) and uncommon combinations (`nice day`, `mother hospital stay`).
+- 50 sequences is a small sample, and no fluent signer has checked them.
+- This set stays unfixed as the yardstick.
 
 ## Next
 

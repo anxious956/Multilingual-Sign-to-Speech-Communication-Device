@@ -25,7 +25,7 @@ Progress and details: `GOAL1_LOG.md`.
 **Dorukhan: signs → English sentence, and the confirmation screen**
 - [x] Templates for common service-counter phrases (e.g. "where store" → "Where is the store?"): `src/sentence_builder.py`; phrases still to be checked with Deaf ASL users
 - [ ] Small offline language model as a fallback for sign sequences without a template; compare a few models on speed and quality
-- [ ] Confirmation screen: show the sentence and the top candidates, let the user confirm or pick another
+- [x] Confirmation screen: show the sentence and the top candidates, let the user confirm or pick another: `src/confirm_screen.py`; still to be tried on the 7-inch touchscreen and with Deaf ASL users
 
 **Zeynep: translation, speech and the reply channel**
 - [ ] NLLB-200 (distilled 600M) offline, English → Turkish and Spanish; check quality on our phrases
@@ -74,5 +74,7 @@ Agreeing on these early lets everyone work in parallel with fake data.
 - **Sentence builder → confirmation screen:** `python src/sentence_builder.py --jsonl out.jsonl --out sentences.jsonl` writes one JSON line per stretch of signing:
   `{"sentence": "I would like some water.", "source": "template", "status": "choose", "words": ["want", "water"], "unsure": [{"index": 1, "sign": "water", "options": ["water", "coffee"]}], "alternatives": [{"sentence": "I would like a coffee.", "words": ["want", "coffee"]}]}`
   `status` is `choose` when a sign was below the threshold (the user must pick it), else `confirm`; `source` is `words` when no template fits and the sentence is only the signs in order. Nothing is spoken before the user confirms.
-- **Goal 2 → speech:** the confirmed English sentence (text) and the chosen output language (`en`, `tr`, `es`).
+- **Confirmation screen → translation and speech:** `python src/confirm_screen.py --jsonl out.jsonl` appends one JSON line to `data/confirmed.jsonl` for each sentence the user confirms, and nothing else writes that file:
+  `{"sentence": "Where is the bathroom?", "language": "tr", "words": ["where", "bathroom"], "time": 1766500000.0}`
+  `sentence` is always English; `language` is the language to speak (`en`, `tr`, `es`); `time` is the moment of confirmation (seconds since 1970), the start of the 1.2 s latency budget. Speak only new lines of this file.
 - **Goal 3:** runs Goals 1 and 2 on the Jetson and measures the time and power of each step.

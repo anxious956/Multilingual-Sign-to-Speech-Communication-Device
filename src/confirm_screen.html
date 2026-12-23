@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm your sentence</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #14202b; --soft: #4d5b67; --line: #b9c3cb; --page: #eef1f3; --card: #fff;
+          --go: #0b6b45; --ask: #ffe3a3; --ask-line: #a86400; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--page);
+         color: var(--ink); font: 20px/1.3 "Segoe UI", "Noto Sans", system-ui, sans-serif;
+         touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button { font: inherit; color: inherit; min-height: 56px; padding: 6px 20px; background: var(--card);
+           border: 2px solid var(--line); border-radius: 10px; cursor: pointer; }
+  button:focus-visible { outline: 4px solid #1b6fd0; outline-offset: 2px; }
+  button:active { transform: translateY(1px); }
+  [hidden] { display: none !important; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 28px 12px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 50px); line-height: 1.15; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+  p { margin: 0; color: var(--soft); }
+  .label { color: var(--soft); margin: 0 0 8px; }
+  #signs button { font-weight: 600; }
+  #signs .unsure { background: var(--ask); border-color: var(--ask-line); }
+  #signs [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  #picker { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px 16px; }
+  #picker.unsure { border-color: var(--ask-line); }
+  #options button { font-size: 24px; min-height: 64px; }
+  #options .remove { font-size: 20px; border-style: dashed; color: var(--soft); }
+  #work { display: contents; }
+  #idle { margin: auto; text-align: center; display: grid; gap: 14px; }
+  #last { color: var(--go); font-weight: 600; font-size: 24px; }
+  #notice { font-weight: 600; color: var(--ink); }
+  #notice:empty { display: none; }
+  #lost { background: #9b1c1c; color: #fff; padding: 12px 28px; font-weight: 600; }
+  footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 28px; background: var(--card);
+           border-top: 2px solid var(--line); }
+  #speak { color: var(--soft); }
+  #languages { flex: 1; flex-wrap: nowrap; gap: 0; }
+  #languages button { border-radius: 0; margin-left: -2px; }
+  #languages button:first-child { border-radius: 10px 0 0 10px; margin: 0; }
+  #languages button:last-child { border-radius: 0 10px 10px 0; }
+  #languages [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #again, #confirm { min-height: 72px; font-size: 24px; font-weight: 650; }
+  #confirm { min-width: 220px; background: var(--go); border-color: var(--go); color: #fff; }
+  #confirm:disabled { background: #dde2e6; border-color: #dde2e6; color: var(--soft); cursor: default; }
+  @media (max-width: 700px) {
+    main { padding: 16px; } footer { padding: 12px 16px; }
+    #languages { flex: 1 0 100%; } #languages button { flex: 1; padding: 6px 4px; }
+    #again, #confirm { flex: 1; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="lost" role="alert" hidden>The screen lost its connection. Nothing is being confirmed.</div>
+<main>
+  <div id="idle">
+    <div id="last" role="status"></div>
+    <h1>Ready. Start signing.</h1>
+    <p>Lower your hands when you finish.</p>
+  </div>
+  <div id="work" hidden>
+    <h1 id="sentence" aria-live="polite"></h1>
+    <p id="notice" role="status"></p>
+    <section>
+      <p class="label">Your signs. Tap one to change it.</p>
+      <div class="row" id="signs"></div>
+    </section>
+    <section id="picker">
+      <p class="label" id="question"></p>
+      <div class="row" id="options"></div>
+    </section>
+    <section id="others">
+      <p class="label">Or did you mean:</p>
+      <div class="row" id="alternatives"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  <span id="speak">Speak in</span>
+  <div class="row" id="languages" role="group" aria-labelledby="speak"></div>
+  <button id="again">Sign again</button>
+  <button id="confirm">Confirm</button>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const LANGUAGES = { en: "English", tr: "Türkçe", es: "Español" };
+const SPELL = { thankyou: "thank you", dontknow: "don't know", creditcard: "credit card", callonphone: "call", minemy: "my" };
+const spell = w => SPELL[w] || w;
+let state = null, open = null, busy = false, offline = false;
+
+function button(text, onTap, cls) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  if (cls) b.className = cls;
+  b.onclick = onTap;
+  return b;
+}
+
+async function act(action, data = {}) {
+  if (busy || !state) return;
+  busy = true;
+  try {
+    const r = await fetch("/act", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, version: state.version, ...data }) });
+    if (r.ok || r.status === 409) { open = null; show(await r.json()); }
+    else { $("notice").textContent = "That did not work. Please try again."; }
+  } catch { lost(); }
+  busy = false;
+}
+
+function lost() {
+  offline = true;
+  $("confirm").disabled = true;
+  $("lost").hidden = false;
+}
+
+function show(s) {
+  if (state && s.version < state.version && !offline) return;
+  if (!state || s.version !== state.version && !busy) open = null;
+  state = s; offline = false; $("lost").hidden = true;
+  const p = s.proposal;
+  $("idle").hidden = !!p;
+  $("work").hidden = !p;
+  $("last").textContent = s.last ? `Confirmed (${LANGUAGES[s.last.language]}): ${s.last.sentence}` : "";
+  $("languages").replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => {
+    const b = button(name, () => act("language", { language: code }));
+    b.setAttribute("aria-pressed", code === s.language);
+    return b;
+  }));
+  $("again").disabled = !p; $("again").hidden = !p;
+  $("confirm").hidden = !p;
+  if (!p) return;
+
+  const unsure = s.signs.findIndex(x => x.unsure);
+  $("confirm").disabled = unsure >= 0;
+  $("sentence").textContent = p.sentence;
+  $("notice").textContent = s.waiting ? "You signed something new. Answer this one first."
+    : unsure >= 0 ? "Not sure yet. Pick the sign you made."
+    : p.source === "words" ? "These are only your signs, not a full sentence." : "";
+  $("signs").replaceChildren(...s.signs.map((x, i) => {
+    const b = button(spell(x.sign) + (x.unsure ? " ?" : ""), () => { open = active() === i ? null : i; show(state); },
+      x.unsure ? "unsure" : "");
+    b.setAttribute("aria-pressed", active() === i);
+    return b;
+  }));
+
+  const i = active();
+  $("picker").hidden = i === null;
+  if (i !== null) {
+    const x = s.signs[i];
+    $("picker").className = x.unsure ? "unsure" : "";
+    $("question").textContent = s.signs.length > 1 ? `Sign ${i + 1}: which one did you make?` : "Which sign did you make?";
+    const options = x.options.map(w => button(spell(w), () => act("choose", { index: i, word: w })));
+    if (s.signs.length > 1) options.push(button("Remove this sign", () => act("remove", { index: i }), "remove"));
+    $("options").replaceChildren(...options);
+  }
+  $("others").hidden = !p.alternatives.length || i !== null;
+  $("alternatives").replaceChildren(...p.alternatives.slice(0, 3).map((a, k) =>
+    button(a.sentence, () => act("alternative", { index: k }))));
+}
+
+// the sign being changed: the one tapped, else the first unsure one
+function active() {
+  if (open !== null) return open;
+  const i = state.signs.findIndex(x => x.unsure);
+  return i < 0 ? null : i;
+}
+
+$("again").onclick = () => act("again");
+$("confirm").onclick = () => act("confirm");
+async function poll() {
+  if (!busy) {
+    try {
+      const r = await fetch("/state");
+      if (!r.ok) throw 0;
+      const s = await r.json();
+      if (!busy && (offline || !state || s.version !== state.version)) { if (offline) state = null; show(s); }
+    } catch { if (!busy) lost(); }
+  }
+  setTimeout(poll, 250);
+}
+poll();
+</script>
+</body>
+</html>

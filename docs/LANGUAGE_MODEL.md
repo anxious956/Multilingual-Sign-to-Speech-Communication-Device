@@ -1,6 +1,6 @@
 # Language model for signs without a template (Goal 2)
 
-When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **Nothing has been downloaded or measured yet.**
+When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** See Results.
 
 ## What it must do
 
@@ -37,10 +37,10 @@ File sizes and licences read from the Hugging Face listings on 23 Dec 2026. Memo
 |---|---|---|---|---|---|
 | LFM2.5-350M | 354 M | `LiquidAI/LFM2.5-350M-GGUF`, Q8_0 | 379 MB | LFM 1.0: free below $10 million yearly revenue | Newest of the small ones (March 2026), fits the budget |
 | Granite 4.0 350M | 352 M | `ibm-granite/granite-4.0-350m-GGUF`, Q8_0 | 378 MB | Apache 2.0 | Same size, no licence condition |
-| Qwen3-0.6B | 752 M | `unsloth/Qwen3-0.6B-GGUF`, Q4_K_M | 397 MB | Apache 2.0 | Twice the parameters for the same size, stored less precisely; its "thinking" mode has to be off |
+| Qwen3-0.6B | 596 M | `unsloth/Qwen3-0.6B-GGUF`, Q4_K_M | 397 MB | Apache 2.0 | About 1.7 times the parameters for the same size, stored less precisely; its "thinking" mode has to be off |
 | *Qwen3.5-0.8B (comparison only)* | 873 M | `unsloth/Qwen3.5-0.8B-GGUF`, Q4_K_M | 533 MB | Apache 2.0 | Over the budget; shows what a larger model would gain |
 
-Total: 1.15 GB for the three candidates, 1.69 GB with the comparison model. They all run in llama.cpp.
+Total: 1.15 GB for the three candidates, 1.69 GB with the comparison model. They run in Ollama or llama.cpp. The comparison model was not downloaded.
 
 Not chosen: Gemma 3 270M (292 MB; Google's own licence and an access request for the original), SmolLM2-360M (386 MB, October 2024) and Qwen2.5-0.5B (491 MB, September 2024), both older than the models above at a similar size. FLAN-T5 base (248 M parameters) is the fallback if none is good enough: it would need training on our own examples.
 
@@ -51,3 +51,37 @@ Not chosen: Gemma 3 270M (292 MB; Google's own licence and an access request for
 3. Read every answer that passed. A sentence that adds or changes meaning counts as wrong.
 4. A model is used only if it never turns a negation around on this set, and is wrong clearly less often than it helps. Otherwise the plain signs stay.
 5. In the device, the general part of the check (every sign is represented, "not" neither lost nor added) runs on every answer; when it fails, the plain signs are shown.
+
+## Results, 23 Dec 2026
+
+`tools/compare_lms.py` with Ollama 0.40.3 on a laptop processor (4 threads, no graphics card), one prompt with the 6 examples, temperature 0, one run.
+
+| | LFM2.5-350M | Granite 4.0 350M | Qwen3-0.6B |
+|---|---|---|---|
+| Passed the automatic check | 28 / 74 | 31 / 74 | **48 / 74** |
+| Negation (11 cases) | 4 | 4 | 7 |
+| Unclear signs answered `?` (8 cases) | 3 | 0 | 0 |
+| Lost a "not" | 2 | 5 | 0 |
+| Time per sentence, median / slowest | 1.85 / 2.36 s | 0.57 / 0.93 s | 0.51 / 0.85 s |
+| Memory in use | 425 MB | 424 MB | 537 MB |
+
+**The check is generous.** Reading Qwen's 48 passes, only about 18 are clear sentences with the right meaning, such as "My father is sick and needs a doctor now." (one reader, not a formal rating). Most others repeat the signs ("Doctor ready when?"), and some change the meaning:
+
+| Signs | Answer | Model | Refused by the check |
+|---|---|---|---|
+| `he deaf me hearing` | I am deaf, he is hearing. | Qwen | yes |
+| `appointment not tomorrow today` | Appointment not today. | Qwen | yes |
+| `not coffee want water` | I want water, not coffee. (correct) | Qwen | passed |
+| `ticket problem you help` | I would like to help with the ticket problem. | Qwen | **no** |
+| `not my bag` | I am not my bag. | Qwen | **no** |
+| `you sell ticket` | I am a ticket. Can you sell it, please? | Granite | **no** |
+| `me not have appointment want doctor` | I would like to change my appointment to tomorrow. | Granite | yes |
+
+**Decision by the rules above:** no model is used. All three reversed or dropped meaning in a negation case, none reliably says `?`, and Qwen, the best one, also needs slightly more than the 0.5 GB budget.
+
+**Limits:** one prompt, in capitals, was tried; another prompt may do somewhat better. It was not tuned further because the test answers have now been seen. Laptop times are not Jetson times.
+
+## Next
+
+1. **More templates.** Many test cases follow a few regular patterns (when / where / how long + something, "is it OK if I ...", two short statements). Templates handle those at once, without a model and without wrong meanings. Cases that get a template move to `tests/test_sentence_builder.py`.
+2. **Then decide whether a model is still needed** for what remains. If so, train a small one on our own sign and sentence pairs instead of relying on a prompt, and test it on new cases, ideally from Deaf signers.

@@ -1,0 +1,478 @@
+"""Turn recognised signs into an English sentence for the user to confirm (Goal 2, step 1).
+
+Reads the hand-off format of Goal 1 (docs/TASKS.md, `live_demo.py --jsonl`): the signs of one stretch of
+signing, each with up to 5 candidates. Short phrase templates with slots (a thing, a place, an action, a
+time ...) give the sentence. Signs in either order are accepted where ASL allows it (WHERE BATHROOM,
+BATHROOM WHERE).
+
+Nothing here is meant to be spoken directly: the result is a proposal for the confirmation screen.
+  - A sign Goal 1 was not sure about (abstain) is listed in "unsure" with its candidates, status "choose".
+  - Sign sequences without a template are not guessed: the words are returned as they are, source "words"
+    (this is where the small language model will come in).
+  - Other readings, from the other candidates of unsure or easily confused signs, are in "alternatives".
+
+Usage:
+    python src/sentence_builder.py where bathroom
+    python src/sentence_builder.py --jsonl results.jsonl --out sentences.jsonl
+"""
+import argparse
+import itertools
+import json
+import re
+
+# ---- Vocabulary ----
+
+# signs spoken the same way; also the Kaggle names of v1-v4
+SAME_WORD = {"toilet": "bathroom", "restroom": "bathroom", "price": "cost", "hurt": "pain", "store": "shop",
+             "minemy": "my", "yourself": "you", "callonphone": "call", "cards": "creditcard"}
+
+# signs v5 mixes up that mean different things (docs/GOAL1_LOG.md): offered as alternatives even when accepted
+CONFUSED = {"good": "thankyou", "thankyou": "good", "today": "now", "now": "today"}
+
+SPELLING = {"thankyou": "thank you", "dontknow": "don't know", "creditcard": "credit card", "excuse": "excuse me",
+            "ok": "OK", "me": "I", "shop": "store", "numbers": "number"}
+
+COUNT = "ticket bag phone car bus train door office doctor nurse hospital appointment interpreter problem " \
+        "bathroom shop creditcard numbers address email coffee drink".split()  # a ticket, an interpreter
+MASS = "water food medicine money help time".split()                           # some water, help
+PEOPLE = "mother father friend family".split()                                 # my mother
+PLACES = "bathroom office hospital shop door bus train car doctor nurse".split()
+QUALITIES = "big small cheap expensive different good bad important".split()
+STATES = {w: w for w in "sick hungry thirsty ready deaf hearing fine good sorry".split()}
+STATES.update(ok="OK", pain="in pain")
+NO_TIME = "excuse sorry welcome how why when what who right same minute time bye".split()  # no time added to these alone
+TIMES = {"today": "today", "tomorrow": "tomorrow", "yesterday": "yesterday", "now": "now", "later": "later",
+         "soon": "soon", "morning": "in the morning", "afternoon": "in the afternoon", "night": "at night"}
+
+# base form: (past, participle, may take a thing, may stand alone)
+VERBS = {"buy": ("bought", "bought", True, False), "sell": ("sold", "sold", True, False),
+         "change": ("changed", "changed", True, False), "find": ("found", "found", True, False),
+         "get": ("got", "gotten", True, False), "take": ("took", "taken", True, False),
+         "open": ("opened", "opened", True, False), "close": ("closed", "closed", True, False),
+         "drink": ("drank", "drunk", True, True), "eat": ("ate", "eaten", True, True),
+         "call": ("called", "called", True, True), "pay": ("paid", "paid", False, True),
+         "leave": ("left", "left", False, True), "wait": ("waited", "waited", False, True),
+         "stay": ("stayed", "stayed", False, True), "start": ("started", "started", False, True),
+         "finish": ("finished", "finished", False, True), "sign": ("signed", "signed", False, True),
+         "come": ("came", "come", False, True), "go": ("went", "gone", False, True)}
+
+
+def plural(noun):
+    if noun.endswith("y") and noun[-2] not in "aeiou":
+        return noun[:-1] + "ies"
+    return noun + ("es" if noun.endswith("s") else "s")
+
+
+def spell(word):
+    return SPELLING.get(word, word)
+
+
+def with_article(phrase):
+    return ("an " if phrase[0] in "aeiou" else "a ") + phrase
+
+
+# ---- Slots: each yields (signs used, English text[, grammatical person]) for the signs starting at w[0] ----
+
+def slot_owned(w):
+    """my bag, your address"""
+    if len(w) > 1 and w[0] in ("my", "your") and w[1] in COUNT + MASS + PEOPLE:
+        yield 2, f"{w[0]} {spell(w[1])}"
+
+
+def slot_thing(w):
+    """a coffee, some water, a big bag, more water, my bag"""
+    yield from slot_owned(w)
+    for quality, noun in ([(w[0], w[1]), (w[1], w[0])] if len(w) > 1 else []):  # BIG BAG or BAG BIG
+        if noun not in COUNT + MASS or noun == "help" and quality != "more":
+            continue
+        name = spell(noun)
+        if quality in QUALITIES:
+            yield 2, f"some {quality} {name}" if noun in MASS else with_article(f"{quality} {name}")
+        elif quality == "same":
+            yield 2, f"the same {name}"
+        elif quality == "more" or quality == "less" and noun in MASS:
+            yield 2, f"{quality} {name if noun in MASS + ['coffee'] else plural(name)}"
+    if w and w[0] in COUNT:
+        yield 1, with_article(spell(w[0]))
+    elif w and w[0] in MASS:
+        yield 1, {"help": "help", "time": "more time"}.get(w[0], "some " + w[0])
+    elif w and w[0] in PEOPLE:
+        yield 1, "my " + w[0]
+
+
+def slot_the(w):
+    """the coffee, my bag, my mother"""
+    yield from slot_owned(w)
+    if w and w[0] in COUNT + MASS and w[0] not in ("help", "time"):
+        yield 1, "the " + spell(w[0])
+    elif w and w[0] in PEOPLE:
+        yield 1, "my " + w[0]
+
+
+def slot_place(w):
+    if w and w[0] in PLACES:
+        yield 1, "the " + spell(w[0])
+
+
+def slot_subject(w):
+    """Who the sentence is about; the signer when nobody is named."""
+    for sign, text, person in (("me", "I", 1), ("he", "he", 3), ("we", "we", 2), ("they", "they", 2)):
+        if w and w[0] == sign:
+            yield 1, text, person
+    if len(w) > 1 and w[0] == "my" and w[1] in PEOPLE:
+        yield 2, "my " + w[1], 3
+    if w and w[0] in PEOPLE:
+        yield 1, "my " + w[0], 3
+    yield 0, "I", 1
+
+
+def action(w, form):
+    """Actions with their object; form 0 = base (pay), 1 = past (paid), 2 = participle (paid)."""
+    if not w or w[0] not in VERBS:
+        return
+    verb, (past, participle, takes_thing, alone) = w[0], VERBS[w[0]]
+    said = (verb, past, participle)[form]
+    rest = w[1:]
+    if verb == "pay" and rest and rest[0] in ("creditcard", "money"):
+        yield 2, said + (" by credit card" if rest[0] == "creditcard" else " in cash")
+    if verb == "go":
+        for n, place in slot_place(rest):
+            yield 1 + n, ("been" if form == 2 else said) + " to " + place
+    if verb in ("stay", "wait", "come", "sign") and rest and rest[0] == "here":
+        yield 2, said + " here"
+    if takes_thing:
+        slot = slot_the if verb in ("find", "open", "close", "call") else slot_thing
+        for n, thing in slot(rest):
+            if verb == "call" and rest[0] in MASS or verb in ("find", "open", "close") and rest[0] == "time":
+                continue
+            yield 1 + n, f"{said} {thing}"
+    if alone:
+        yield 1, said
+
+
+def words_slot(table):
+    return lambda w: ((1, table[w[0]]),) if w and w[0] in table else ()
+
+
+SLOTS = {"thing": slot_thing, "the": slot_the, "place": slot_place, "who": slot_subject,
+         "do": lambda w: action(w, 0), "did": lambda w: action(w, 1), "done": lambda w: action(w, 2),
+         "state": words_slot(STATES), "quality": words_slot({q: q for q in QUALITIES}),
+         "when": words_slot({k: v for k, v in TIMES.items() if k != "yesterday"}),
+         "way": words_slot({"left": "on the left", "right": "on the right", "near": "near here", "far": "far away",
+                            "here": "here", "there": "there", "up": "upstairs", "down": "downstairs"})}
+
+# ---- Templates: "signs -> sentence"; the first that fits all signs is used ----
+# "/" separates orders with the same meaning. [a|b|c] = I / you, we, they / he, my mother; [a|b] = others / he.
+
+TEMPLATES = """
+good morning / morning good -> Good morning.
+good afternoon / afternoon good -> Good afternoon.
+good night / night good -> Good night.
+nice meet you / nice meet / meet you nice -> Nice to meet you.
+welcome / you welcome -> You are welcome.
+how you / you how -> How are you?
+your name what / what your name / you name what / your name / name what / what name -> What is your name?
+your address what / what your address / what address / address what -> What is the address?
+excuse -> Excuse me.
+sorry -> Sorry.
+again / you again -> Can you say that again?
+again sign / sign again / you sign again -> Can you sign that again?
+slow / you slow / slow again / again slow / sign slow / slow sign / you sign slow -> Can you slow down?
+write / you write / write you -> Can you write it down?
+help / help me / you help me / you help / me help -> Can you help me?
+you sign / you know sign -> Do you know sign language?
+problem / {who} have problem / have problem {who} -> {who} [have|has] a problem.
+problem what / what problem -> What is the problem?
+right -> That is right.
+finish / me finish -> I am finished.
+wait / you wait -> Can you wait a moment?
+same -> The same, please.
+more -> Can I have more?
+less -> Can I have less?
+dontknow / {who} dontknow / not know / {who} not know -> {who} [do|does] not know.
+{who} not understand / not understand {who} -> {who} [do|does] not understand.
+{who} understand -> {who} [understand|understands].
+{who} know -> {who} [know|knows].
+you understand / understand you -> Do you understand?
+you know -> Do you know?
+
+cost / how cost / cost how / cost what / what cost / money how / how money -> How much does it cost?
+{the} cost / cost {the} / how cost {the} / {the} cost how / {the} how cost / {the} cost what / what cost {the} -> How much does {the} cost?
+{quality} / same {quality} -> It is {quality}.
+not {quality} / {quality} not -> It is not {quality}.
+where {the} / {the} where -> Where is {the}?
+where {place} / {place} where / find {place} -> Where is {place}?
+where / where go -> Where is it?
+where pay / pay where -> Where can I pay?
+where {do} / {do} where / where me {do} / me {do} where -> Where can I {do}?
+where sign / sign where -> Where do I sign?
+how pay / pay how / how me pay -> How can I pay?
+how {do} / how me {do} / me {do} how -> How can I {do}?
+{the} near / near {the} -> Is {the} near here?
+{the} far / far {the} -> Is {the} far away?
+{the} {way} / {way} {the} -> {the} [is|is|is] {way}.
+{way} -> It is {way}.
+
+time what / what time / time -> What time is it?
+when open / open when / you open when / when you open / what time open / open what time / time open -> When do you open?
+when close / close when / you close when / when you close / what time close / close what time / time close -> When do you close?
+when {the} / {the} when -> When is {the}?
+when start / start when -> When does it start?
+when finish / finish when -> When does it finish?
+when ready / ready when -> When will it be ready?
+when -> When?
+how time wait / wait how time / how wait / wait how -> How long is the wait?
+you open {when} / open {when} / {when} open / {when} you open -> Are you open {when}?
+you close {when} / close {when} / {when} close -> Are you closed {when}?
+you open / open -> Are you open?
+you close / close -> Are you closed?
+appointment {when} / {when} appointment / my appointment {when} / {when} my appointment -> My appointment is {when}.
+wait minute / minute wait / minute -> One minute.
+who / who you -> Who is it?
+what -> What is it?
+why -> Why?
+how -> How?
+which -> Which one?
+what want you / what you want / you want what -> What do you want?
+what need you / what you need / you need what / what need / need what -> What do you need?
+which {place} / {place} which -> Which one is {place}?
+
+you want {thing} -> Do you want {thing}?
+you want {do} -> Do you want to {do}?
+you need {thing} -> Do you need {thing}?
+you have {thing} / have {thing} you / {thing} you have / {thing} have you -> Do you have {thing}?
+you {state} -> Are you {state}?
+{who} not want {thing} / {thing} not want -> {who} [do|does] not want {thing}.
+{who} not want {do} -> {who} [do|does] not want to {do}.
+{who} not want / not want {who} -> {who} [do|does] not want it.
+{who} not need {thing} / {thing} not need -> {who} [do|does] not need {thing}.
+{who} not need -> {who} [do|does] not need it.
+{who} not have {thing} / {who} have not {thing} / {thing} not have -> {who} [do|does] not have {thing}.
+{who} want {thing} {thing2} -> {who} [would like|want|wants] {thing} and {thing2}.
+{who} want {thing} / {thing} {who} want / {thing} want {who} -> {who} [would like|want|wants] {thing}.
+{who} want {do} -> {who} [would like|want|wants] to {do}.
+{who} want -> {who} [would like|want|wants] that one.
+{who} need {thing} {thing2} -> {who} [need|needs] {thing} and {thing2}.
+{who} need {thing} / {thing} {who} need / {thing} need {who} -> {who} [need|needs] {thing}.
+{who} need {do} -> {who} [need|needs] to {do}.
+{who} have {thing} / {thing} {who} have -> {who} [have|has] {thing}.
+{who} look {thing} / look {thing} -> {who} [am|are|is] looking for {thing}.
+{who} wait {the} -> {who} [am|are|is] waiting for {the}.
+give me {thing} / you give me {thing} / give {thing} / {thing} give me -> Can you give me {thing}?
+{who} finish {done} / {who} {done} finish -> {who} [have|has] already {done}.
+{who} not finish {done} / {who} not {done} finish -> {who} [have|has] not {done} yet.
+{who} not {do} / {who} {do} not -> {who} [do|does] not want to {do}.
+{who} not {state} / {who} {state} not -> {who} [am|are|is] not {state}.
+{who} {state} / {state} {who} -> {who} [am|are|is] {state}.
+{the} {quality} / {quality} {the} -> {the} [is|is|is] {quality}.
+{the} not {quality} / {the} {quality} not -> {the} [is|is|is] not {quality}.
+{the} ready -> Is {the} ready?
+stop / you stop -> Please stop.
+""".strip().splitlines()
+
+# used only with YESTERDAY, because the verb changes
+PAST_TEMPLATES = """
+{who} {did} -> {who} {did}.
+{who} not {do} / {who} {do} not -> {who} did not {do}.
+{who} want {thing} -> {who} wanted {thing}.
+{who} need {thing} -> {who} needed {thing}.
+{who} have {thing} -> {who} had {thing}.
+{who} {state} -> {who} [was|were|was] {state}.
+{the} {quality} -> {the} was {quality}.
+appointment / my appointment -> My appointment was.
+""".strip().splitlines()
+
+
+def parse(lines):
+    out = []
+    for line in filter(None, lines):
+        signs, sentence = line.split(" -> ")
+        out += [(p.split(), sentence) for p in signs.split(" / ")]
+    return out
+
+
+RULES, PAST_RULES = parse(TEMPLATES), parse(PAST_TEMPLATES)
+BEFORE = {"hello": "Hello", "excuse": "Excuse me", "sorry": "Sorry", "yes": "Yes", "no": "No", "ok": "OK"}
+AFTER = {"please": "please", "thankyou": "thank you", "bye": "bye"}
+
+
+def fit(pattern, w):
+    """All ways the pattern covers exactly the signs w, as {slot: (text, person)}."""
+    if not pattern:
+        if not w:
+            yield {}
+        return
+    head, rest = pattern[0], pattern[1:]
+    if not head.startswith("{"):
+        if w and w[0] == head:
+            yield from fit(rest, w[1:])
+        return
+    name = head.strip("{}")
+    for used, text, *person in SLOTS[name.rstrip("2")](w):
+        for more in fit(rest, w[used:]):
+            yield {name: (text, person[0] if person else 3), **more}
+
+
+def fill(sentence, slots):
+    if "{who}" in sentence and "who" not in slots:
+        slots = {"who": ("I", 1), **slots}
+    person = slots.get("who", ("", 3))[1]
+
+    def choose(m):
+        forms = m[1].split("|")
+        return forms[person - 1] if len(forms) == 3 else forms[person == 3]
+    sentence = re.sub(r"\[([^\]]+)\]", choose, sentence)
+    sentence = re.sub(r"\{(\w+)\}", lambda m: slots[m[1]][0], sentence)
+    return sentence[0].upper() + sentence[1:]
+
+
+def match(w, rules):
+    for pattern, sentence in rules:
+        for slots in fit(pattern, w):
+            return fill(sentence, slots)
+    return None
+
+
+def split_time(w):
+    """Take a time off the start or end: (time words, English, other signs), longest first."""
+    for n in (2, 1):
+        for part, rest in ((w[:n], w[n:]), (w[-n:], w[:-n])):
+            if len(part) < n or not rest or len(rest) == 1 and rest[0] in NO_TIME:
+                continue
+            if n == 1 and part[0] in TIMES:
+                yield part, TIMES[part[0]], rest
+            elif n == 2 and part[0] in ("tomorrow", "yesterday") and part[1] in ("morning", "afternoon", "night"):
+                yield part, " ".join(part), rest
+
+
+def clause(w):
+    """One sentence without greeting or please; None when no template fits."""
+    found = match(w, RULES)
+    if found:
+        return found
+    for part, time, rest in split_time(w):
+        found = match(rest, PAST_RULES if part[0] == "yesterday" else RULES)
+        if found and "?" not in found[:-1]:
+            return f"{found[:-1]} {time}{found[-1]}"
+    if len(w) > 2 and w[-1] == "me":  # WANT COFFEE ME, ME WANT COFFEE ME: the signer named at the end
+        return clause(w[:-1] if w[0] == "me" else ["me"] + w[:-1])
+    return None
+
+
+def sentence_case(parts):
+    """Join with commas: Yes, please"""
+    text = ", ".join([parts[0]] + [p if p == "OK" else p[0].lower() + p[1:] for p in parts[1:]])
+    return text[0].upper() + text[1:]
+
+
+def template_sentence(w):
+    """The whole utterance with greetings and politeness; None when no template fits."""
+    whole = clause(w)
+    if whole:
+        return whole
+    first, last, w = [], [], list(w)
+    while w and w[0] in BEFORE:
+        first.append(BEFORE[w.pop(0)])
+    if len(w) > 1 and w[0] == "please":
+        w.append(w.pop(0))
+    while w and w[-1] in AFTER:
+        last.insert(0, AFTER[w.pop()])
+    if not first and not last:
+        return None
+    if not w:
+        return sentence_case(first + last) + "."
+    middle = clause(w)
+    if not middle:
+        return None
+    if first:
+        keep = re.match(r"I\b", middle)
+        middle = sentence_case(first) + ", " + (middle if keep else middle[0].lower() + middle[1:])
+    if last == ["please"]:
+        return middle if "please" in middle.lower() else f"{middle[:-1]}, please{middle[-1]}"
+    ending = ", ".join(last)
+    return f"{middle} {ending[0].upper()}{ending[1:]}." if last else middle
+
+
+def normalise(words):
+    out = []
+    for word in words:
+        word = SAME_WORD.get(word.lower(), word.lower())
+        if not out or out[-1] != word:  # a sign repeated for emphasis, or cut in two by the segmentation
+            out.append(word)
+    return out
+
+
+def sentence_for(words):
+    """(sentence, source) for a list of signs; source is "template" or "words"."""
+    w = normalise(words)
+    if not w:
+        return "", "words"
+    text = template_sentence(w)
+    if text:
+        return text, "template"
+    text = " ".join(spell(x) for x in w)
+    return text[0].upper() + text[1:] + ".", "words"
+
+
+def build(signs, max_alternatives=4):
+    """One line of the Goal 1 hand-off ("signs" list) -> the proposal for the confirmation screen."""
+    words = [s["sign"] for s in signs]
+    text, source = sentence_for(words)
+    unsure = [{"index": i, "sign": s["sign"], "options": [c[0] for c in s.get("top", [])] or [s["sign"]]}
+              for i, s in enumerate(signs) if s.get("abstain")]
+
+    # other readings: swap in the other candidates of unsure or easily confused signs
+    choices = []
+    for s in signs:
+        top = {c[0]: c[1] for c in s.get("top", [])}
+        options = {s["sign"]: s.get("prob", 1.0)}
+        if s.get("abstain"):
+            options.update(top)
+        elif s["sign"] in CONFUSED:
+            other = CONFUSED[s["sign"]]
+            options[other] = top.get(other, 0.0)
+        choices.append(sorted(options.items(), key=lambda o: -o[1])[:5])
+    readings = {}
+    for combo in itertools.islice(itertools.product(*choices), 3000):
+        other_words = [c[0] for c in combo]
+        other, other_source = sentence_for(other_words)
+        if other_source != "template" or other == text:
+            continue
+        score = 1.0
+        for _, p in combo:
+            score *= max(p, 0.01)
+        if score > readings.get(other, (0,))[0]:
+            readings[other] = (score, other_words)
+    best = sorted(readings.items(), key=lambda r: -r[1][0])[:max_alternatives]
+    return {"sentence": text, "source": source, "status": "choose" if unsure else "confirm", "words": words,
+            "unsure": unsure, "alternatives": [{"sentence": s, "words": w} for s, (_, w) in best]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("signs", nargs="*", help="signs in order, e.g. where bathroom")
+    parser.add_argument("--jsonl", help="results of live_demo.py --jsonl; one sentence per line")
+    parser.add_argument("--out", help="write the proposals to this file, one JSON line each")
+    args = parser.parse_args()
+    if bool(args.signs) == bool(args.jsonl):
+        parser.error("give either signs or --jsonl")
+
+    if args.signs:
+        stretches = [[{"sign": s} for s in args.signs]]
+    else:
+        with open(args.jsonl, encoding="utf-8") as f:
+            stretches = [json.loads(line)["signs"] for line in f if line.strip()]
+    results = [build(signs) for signs in stretches]
+    for r in results:
+        print(f"{' '.join(r['words'])}  ->  {r['sentence']}" + ("  (no template)" if r["source"] == "words" else ""))
+        for u in r["unsure"]:
+            print(f"    not sure about sign {u['index'] + 1}: {', '.join(u['options'])}")
+        for a in r["alternatives"]:
+            print(f"    or: {a['sentence']}")
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(r) + "\n" for r in results)
+
+
+if __name__ == "__main__":
+    main()

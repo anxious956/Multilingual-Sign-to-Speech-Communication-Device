@@ -116,3 +116,16 @@ It writes `docs\figures\calib_v2_report.md` and the reliability and risk–cover
 ```cmd
 python src\compare_models.py data\recordings\LIVE\LIVE_20261021_2342*.npy --models v4=models\islr_model_v4.pt:0.84 v5=models\asl_citizen_model_v5.pt:0.55 --labels hello,hello,water,water,thankyou,thankyou,please,please
 ```
+
+## Goal 2, step 1: signs to an English sentence
+
+`sentence_builder.py` turns the signs into a sentence for the user to confirm. It needs only Python, no packages, camera or model.
+
+```powershell
+python src\sentence_builder.py where bathroom
+python src\sentence_builder.py --jsonl results.jsonl --out sentences.jsonl
+```
+
+The second form reads what `live_demo.py --jsonl results.jsonl` wrote. Unsure signs are listed with their candidates, and other possible sentences are suggested. Signs without a matching template come back as plain words, marked "(no template)". The output format is in `docs/TASKS.md`.
+
+To add a phrase, add a line to `TEMPLATES` in the script and an example to `tests/test_sentence_builder.py`, then run `python -m unittest discover tests`.

@@ -23,7 +23,7 @@ Progress and details: `GOAL1_LOG.md`.
 ### Goal 2, language and speech: Dorukhan Cakir and Zeynep Hafsa Cakici
 
 **Dorukhan: signs → English sentence, and the confirmation screen**
-- [ ] Templates for common service-counter phrases (e.g. "where store" → "Where is the store?")
+- [x] Templates for common service-counter phrases (e.g. "where store" → "Where is the store?"): `src/sentence_builder.py`; phrases still to be checked with Deaf ASL users
 - [ ] Small offline language model as a fallback for sign sequences without a template; compare a few models on speed and quality
 - [ ] Confirmation screen: show the sentence and the top candidates, let the user confirm or pick another
 
@@ -71,5 +71,8 @@ Agreeing on these early lets everyone work in parallel with fake data.
 - **Goal 1 → Goal 2:** one JSON line per stretch of signing, written by `python src/live_demo.py ... --jsonl out.jsonl`:
   `{"model": "islr_model_v2.pt", "threshold": 0.45, "signs": [{"sign": "water", "prob": 0.86, "top": [["water", 0.86], ["drink", 0.07], ...], "start": 1.6, "end": 3.1, "abstain": false}, ...]}`
   Times are seconds since the demo started; `top` has up to 5 candidates; `abstain` is true when `prob` is below the threshold (ask the user to repeat or pick from `top`). Goal 2 can develop against a saved file of these lines.
+- **Sentence builder → confirmation screen:** `python src/sentence_builder.py --jsonl out.jsonl --out sentences.jsonl` writes one JSON line per stretch of signing:
+  `{"sentence": "I would like some water.", "source": "template", "status": "choose", "words": ["want", "water"], "unsure": [{"index": 1, "sign": "water", "options": ["water", "coffee"]}], "alternatives": [{"sentence": "I would like a coffee.", "words": ["want", "coffee"]}]}`
+  `status` is `choose` when a sign was below the threshold (the user must pick it), else `confirm`; `source` is `words` when no template fits and the sentence is only the signs in order. Nothing is spoken before the user confirms.
 - **Goal 2 → speech:** the confirmed English sentence (text) and the chosen output language (`en`, `tr`, `es`).
 - **Goal 3:** runs Goals 1 and 2 on the Jetson and measures the time and power of each step.

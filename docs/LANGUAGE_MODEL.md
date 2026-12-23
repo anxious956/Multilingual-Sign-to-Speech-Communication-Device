@@ -1,6 +1,6 @@
 # Language model for signs without a template (Goal 2)
 
-When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** See Results.
+When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead and cover almost all of the test set. See Results and After more templates.
 
 ## What it must do
 
@@ -12,7 +12,7 @@ It runs before the confirmation, so it does not use the 1.2 s budget, but the us
 
 ## Test set
 
-`tests/lm_cases.jsonl`: 74 test cases and 6 examples for the prompt, all from the 134-word vocabulary and none covered by a template on 23 Dec 2026. `python tools/lm_cases.py` counts them.
+`tests/lm_cases.jsonl`: 74 test cases and 6 examples for the prompt, all from the 134-word vocabulary and none covered by a template when the set was written (23 Dec 2026). `python tools/lm_cases.py` counts them.
 
 | Kind | Cases | Example |
 |---|---|---|
@@ -81,7 +81,22 @@ Not chosen: Gemma 3 270M (292 MB; Google's own licence and an access request for
 
 **Limits:** one prompt, in capitals, was tried; another prompt may do somewhat better. It was not tuned further because the test answers have now been seen. Laptop times are not Jetson times.
 
+## After more templates, 23 Dec 2026
+
+Templates for the regular patterns (when / where / how long, "is it OK if I ...", problems, negation, two short statements) were added to `src/sentence_builder.py`.
+
+| | Before | After |
+|---|---|---|
+| Test cases with a meaning (66): right sentence | 0 | **65** |
+| Unclear test cases (8): left as plain signs | 8 | 8 |
+| New sequences (40), written before the templates | 3 | **39** |
+
+- The templates were written with the 74 cases in view, so 65 is not a fair score. The 40 new sequences are fairer, but the same author wrote them, right after the 74 cases, so they follow similar patterns. Coverage in real use will be lower.
+- In 160,000 random sequences of 3 or 4 signs no "not" was lost or invented. 5.4% (3 signs) and 0.9% (4 signs) got a sentence, often a silly one ("Where can I buy a good hospital?"), but one that says what was signed.
+- Not covered: `my mother hospital where` and `me not have ticket want buy`.
+- Some templates choose between a question and a statement, because facial expression is not recognised (`bus leave now` → "Is the bus leaving now?"). Deaf ASL users should check these first.
+
 ## Next
 
-1. **More templates.** Many test cases follow a few regular patterns (when / where / how long + something, "is it OK if I ...", two short statements). Templates handle those at once, without a model and without wrong meanings. Cases that get a template move to `tests/test_sentence_builder.py`.
-2. **Then decide whether a model is still needed** for what remains. If so, train a small one on our own sign and sentence pairs instead of relying on a prompt, and test it on new cases, ideally from Deaf signers.
+1. Collect sign sequences from Deaf ASL users at a service counter and count how many have a template. That number decides whether a language model is needed at all.
+2. If it is, train a small one on our own sign and sentence pairs instead of relying on a prompt, and test it on those collected sequences.

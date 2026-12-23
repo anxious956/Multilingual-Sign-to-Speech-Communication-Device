@@ -1,12 +1,14 @@
 """python -m unittest discover tests"""
 import itertools
+import random
 import re
 import sys
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "src"))
+sys.path[:0] = [str(REPO / "src"), str(REPO / "tools")]
+from lm_cases import NEGATION, NOT_SIGNS, check, load  # noqa: E402
 from sentence_builder import build, sentence_for  # noqa: E402
 
 VOCAB = sorted({re.sub(r"\d+$", "", g).lower() for g in (REPO / "tools/vocab_glosses_v0.txt").read_text().split()})
@@ -22,7 +24,7 @@ PHRASES = {
     "want coffee water": "I would like a coffee and some water.",
     "me want buy ticket": "I would like to buy a ticket.",
     "want pay creditcard": "I would like to pay by credit card.",
-    "want change appointment": "I would like to change an appointment.",
+    "want change appointment": "I would like to change my appointment.",
     "need interpreter": "I need an interpreter.",
     "need go bathroom": "I need to go to the bathroom.",
     "he need doctor": "He needs a doctor.",
@@ -56,6 +58,47 @@ PHRASES = {
     "need more time": "I need more time.",
     "bus when": "When is the bus?",
     "me hurt": "I am in pain.",
+    # 40 sequences written before the templates for regular patterns, to see whether those generalise
+    "nurse ready when": "When will the nurse be ready?",
+    "train ticket buy where": "Where can I buy a train ticket?",
+    "bus come when": "When does the bus come?",
+    "shop close when": "What time does the store close?",
+    "hospital open now": "Is the hospital open now?",
+    "medicine how take": "How should I take the medicine?",
+    "my friend sick need medicine": "My friend is sick. They need some medicine.",
+    "me hungry want eat": "I am hungry. I would like to eat.",
+    "me deaf you sign": "I am deaf. Do you know sign language?",
+    "he hearing me deaf": "He is hearing. I am deaf.",
+    "phone change want": "I would like to change a phone.",
+    "bag find where": "Where can I find the bag?",
+    "my phone not here": "My phone is not here.",
+    "train stop here": "Does the train stop here?",
+    "which train go hospital": "Which train goes to the hospital?",
+    "office near hospital": "Is the office near the hospital?",
+    "door left right": "Is the door on the left or on the right?",
+    "wait doctor": "I am waiting for the doctor.",
+    "doctor name what": "What is the doctor's name?",
+    "email write please": "Can you write down the email address, please?",
+    "your email what": "What is your email address?",
+    "water more please": "Can I have more water, please?",
+    "me come tomorrow": "I will come tomorrow.",
+    "my mother wait here": "My mother is waiting here.",
+    "pay money ok": "Can I pay in cash?",
+    "leave now ok": "Can I leave now?",
+    "tomorrow not today": "Tomorrow, not today.",
+    "not my phone": "That is not my phone.",
+    "shop not open": "The store is not open.",
+    "appointment today not tomorrow": "My appointment is today, not tomorrow.",
+    "interpreter come tomorrow": "Is the interpreter coming tomorrow?",
+    "you have coffee": "Do you have a coffee?",
+    "sell medicine": "Do you sell medicine?",
+    "coffee cost how": "How much does the coffee cost?",
+    "bag problem help": "I have a problem with my bag. Can you help me?",
+    "my friend come soon": "My friend is coming soon.",
+    "meet nurse when": "When can I meet the nurse?",
+    "me not understand write please": "I do not understand. Can you write it down, please?",
+    "change ticket tomorrow ok": "Can I change my ticket tomorrow?",
+    "car stop here ok": "Can I stop the car here?",
 }
 
 
@@ -80,10 +123,32 @@ class Phrases(unittest.TestCase):
         self.assertEqual(len(VOCAB), 134)
         for w in itertools.chain(((a,) for a in VOCAB), itertools.product(VOCAB, repeat=2)):
             text, source = sentence_for(list(w))
-            self.assertRegex(text, r"^[A-Z][A-Za-z', ]*(\. [A-Z][a-z ]*)?[.?]$|^[A-Z][A-Za-z', ]*\? [A-Z][a-z ]*\.$", w)
+            self.assertRegex(text, r"^[A-Z][A-Za-z', ]*[.?]( [A-Z][A-Za-z', ]*[.?])*$", w)
             self.assertNotIn("  ", text)
             if "not" in w:
                 self.assertRegex(text.lower(), r"\bnot\b", w)
+
+
+    def test_cases_for_the_language_model(self):
+        """Cases that have a template keep their meaning; unclear ones are left alone."""
+        covered = 0
+        for c in load():
+            text, source = sentence_for(c["signs"])
+            with self.subTest(" ".join(c["signs"])):
+                if c["kind"] == "unclear":
+                    self.assertEqual(source, "words")
+                elif source == "template":
+                    covered += 1
+                    self.assertEqual(check(c, text), [])
+        self.assertGreaterEqual(covered, 65)
+
+    def test_not_is_never_lost_or_invented(self):
+        rng = random.Random(0)
+        for n in (3, 3, 3, 4) * 4000:
+            w = rng.sample(VOCAB, n)
+            text, source = sentence_for(w)
+            if source == "template":
+                self.assertEqual(bool(NEGATION.search(text)), bool(NOT_SIGNS & set(w)), (w, text))
 
 
 class Proposals(unittest.TestCase):

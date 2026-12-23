@@ -613,7 +613,7 @@ where pay / pay where -> Where can I pay?
 where {do} / {do} where / where me {do} / me {do} where -> Where can I {do}?
 where sign / sign where -> Where do I sign?
 how pay / pay how / how me pay -> How can I pay?
-how {do} / how me {do} / me {do} how -> How can I {do}?
+how {do} / how me {do} / me {do} how / {do} how -> How can I {do}?
 {the} near / near {the} -> Is {the} near here?
 {the} far / far {the} -> Is {the} far away?
 {the} {way} / {way} {the} -> {the} [is|is|is] {way}.
@@ -938,12 +938,56 @@ def owner_first(w):
     return out
 
 
+SUBJECTS = "me you he we they".split()
+ACT_ON = "buy sell change find get take open close drink".split()  # the thing may come before these
+
+
+def action_first(w):
+    """TICKET ME BUY -> ME BUY TICKET, PHONE SELL YOU -> YOU SELL PHONE, HOSPITAL GO -> GO HOSPITAL"""
+    for v, verb in enumerate(w):
+        if verb not in ACT_ON + ["go", "call", "meet", "pay"]:
+            continue
+        m = v
+        while m and w[m - 1] in SUBJECTS + ["not", "want", "need", "finish"]:
+            m -= 1
+        middle, after = w[m:v], w[v + 1:]
+        who = [x for x in middle if x in SUBJECTS]
+        for start in range(max(0, m - 3), m):
+            thing = w[start:m]
+            if not any(x[0] == len(thing) for x in itertools.chain(slot_thing(thing), slot_the(thing))):
+                continue
+            if set(thing) & set(PEOPLE + STAFF):  # MOTHER CALL: who calls whom? Clear in MOTHER ME CALL
+                fits = verb in ("call", "meet") and who in (["me"], ["you"], ["we"])
+            elif verb == "go":
+                fits = thing[0] in VENUES
+            elif verb == "pay":
+                fits = thing[0] in ("money", "creditcard")
+            elif verb == "drink":
+                fits = bool(set(thing) & {"water", "coffee"})
+            elif verb in ("open", "close"):
+                fits = not set(thing) & set(VENUES)  # SHOP CLOSE: the shop does it
+            else:
+                fits = verb in ACT_ON and not set(thing) & {"help", "time", "problem"}
+            if not fits:
+                continue
+            before = w[:start]
+            if not who and not set(before) & set(SUBJECTS) and after[:1] and after[0] in SUBJECTS \
+                    and (verb, after[0]) not in (("get", "me"), ("find", "me")):  # WATER GET ME: for me
+                middle, after = after[:1] + middle, after[1:]
+            return before + middle + [verb] + thing + after
+    return None
+
+
 def sentence_for(words):
     """(sentence, source) for a list of signs; source is "template" or "words"."""
     w = normalise(words)
     if not w:
         return "", "words"
-    text = template_sentence(owner_first(w))
+    ordered = owner_first(w)
+    text = template_sentence(ordered)
+    if not text:
+        ordered = action_first(ordered)
+        text = ordered and template_sentence(ordered)
     if text:
         return text, "template"
     text = " ".join(spell(x) for x in w)

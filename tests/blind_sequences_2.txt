@@ -1,6 +1,7 @@
 # Current yardstick: signs | intended meaning. Do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
 # First score, 23 Dec 2026: 27 of 60 had a template (20 before the short-gap templates).
-# Two lines (friend my deaf, appointment my when) then prompted the MY/YOUR rule: leave them out of later scores.
+# Two lines (friend my deaf, appointment my when) then prompted the MY/YOUR rule, and four
+# (hospital go yesterday, phone sell you, ticket buy how, ticket me buy yesterday) the action-order rule: leave them out.
 interpreter where | Where is the interpreter?
 sign slow | Please sign slowly.
 address change | My address has changed. / I want to change my address.

@@ -188,6 +188,27 @@ class Phrases(unittest.TestCase):
         for signs in ("doctor my mother sick", "coffee my small bag", "friend my name what"):
             self.assertEqual(sentence_for(signs.split()), (signs.capitalize() + ".", "words"))
 
+    def test_action_after_its_object(self):
+        for signs, expected in {
+                "ticket me buy yesterday": "I bought a ticket yesterday.",
+                "ticket he buy yesterday": "He bought a ticket yesterday.",
+                "ticket me not buy": "I do not want to buy a ticket.",
+                "ticket me want buy": "I would like to buy a ticket.",
+                "big bag me buy finish": "I have already bought a big bag.",
+                "ticket buy how": "How can I buy a ticket?",
+                "phone sell you": "Do you sell phones?",
+                "door close you": "Can you close the door?",
+                "hospital go yesterday": "I went to the hospital yesterday.",
+                "office me go now": "I am going to the office now.",
+                "father shop go": "My father is going to the store.",
+                "creditcard me pay": "I would like to pay by credit card.",
+                "doctor me call yesterday": "I called the doctor yesterday."}.items():
+            with self.subTest(signs):
+                self.assertEqual(sentence_for(signs.split()), (expected, "template"))
+        # who does it is not clear, or it makes no sense: left as signs
+        for signs in ("mother call", "father he buy ticket", "ticket drink"):
+            self.assertEqual(sentence_for(signs.split())[1], "words", signs)
+
     def test_no_template_keeps_every_word(self):
         self.assertEqual(sentence_for("doctor week ticket".split()), ("Doctor week ticket.", "words"))
 

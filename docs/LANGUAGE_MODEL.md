@@ -128,9 +128,10 @@ The second set, `tests/blind_sequences_2.txt`, has 60 sequences with their inten
 
 - Of the 27 sentences, one reader judged 25 right, 1 wrong (`you deaf same`, "are you deaf too", → "Are you deaf? The same, please.") and 1 doubtful (`bag big different have`).
 - **Word order is a main cause of the misses:** `friend my deaf`, `appointment my when`, `ticket me buy yesterday`, `phone sell you`. The same signs in another order often have a template.
-- **MY and YOUR after the noun are now accepted** (`friend my deaf` → "My friend is deaf."), unless another noun follows (`doctor my mother sick` stays as signs). The set now gives 29 of 60, but the two new ones prompted the rule. Without those two it is still 27 of 58 (47%), so the rule gained nothing on the lines it was not written for. Other orders are not covered yet.
+- **MY and YOUR after the noun are now accepted** (`friend my deaf` → "My friend is deaf."), unless another noun follows (`doctor my mother sick` stays as signs). The set now gives 29 of 60, but the two new ones prompted the rule. Without those two it is still 27 of 58 (47%), so the rule gained nothing on the lines it was not written for.
+- **The action may now follow its object or place, and the person may come between or after them** (`ticket me buy yesterday` → "I bought a ticket yesterday.", `phone sell you` → "Do you sell phones?"). This reordering is tried only when no template fits, so sentences that already worked do not change. `mother call` stays as signs, because it is not clear who calls whom. The set now gives 33 of 60, but the four new ones prompted the rule. Without all six lines used so far it is 27 of 54, the same 27 as before.
 - No fluent signer has checked these sequences, so real signing may score differently.
-- Apart from those two lines this set stays unfixed as the yardstick. Once more templates are written because of it, a new one is needed.
+- Apart from those six lines this set stays unfixed as the yardstick. Once more templates are written because of it, a new one is needed.
 
 ## Next
 

@@ -19,7 +19,7 @@ class Cases(unittest.TestCase):
         for c in cases:
             with self.subTest(" ".join(c["signs"])):
                 self.assertLessEqual(set(c["signs"]), VOCAB)
-                self.assertIn(c["split"], ("example", "test"))
+                self.assertIn(c["split"], ("example", "test", "counter"))
                 self.assertEqual(bool(c["good"]), c["kind"] != "unclear")
                 self.assertTrue(c["wrong"])
 

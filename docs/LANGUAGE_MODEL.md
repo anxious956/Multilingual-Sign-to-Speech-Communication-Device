@@ -1,6 +1,6 @@
 # Language model for signs without a template (Goal 2)
 
-When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead and cover almost all of the test set. See Results and After more templates.
+When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead. They cover the phrases they were written for, but only about a third of a blind set. See Results and After more templates.
 
 ## What it must do
 
@@ -95,6 +95,22 @@ Templates for the regular patterns (when / where / how long, "is it OK if I ..."
 - In 160,000 random sequences of 3 or 4 signs no "not" was lost or invented. 5.4% (3 signs) and 0.9% (4 signs) got a sentence, often a silly one ("Where can I buy a good hospital?"), but one that says what was signed.
 - Not covered: `my mother hospital where` and `me not have ticket want buy`.
 - Some templates choose between a question and a statement, because facial expression is not recognised (`bus leave now` → "Is the bus leaving now?"). Deaf ASL users should check these first.
+
+## More cases, 23 Dec 2026
+
+84 "counter" cases were written by situation (desk, health, shop, travel, talk), scored first and only then used to improve the templates. After that, 44 blind sequences were written and only scored.
+
+| Set | Before any fix | After fixing |
+|---|---|---|
+| Counter cases (84; first scored as 85) | about 39 right, 5 wrong, 41 without a sentence | 83 right, 1 without a sentence |
+| **Blind sequences (44)** | **14 with a sentence, 30 without** | not used for fixing |
+
+- **The blind set is the number to quote: about a third.** The other sets were used to write templates, so their final scores say little about new phrases.
+- All 14 blind sentences keep the meaning in one reader's judgement. When templates fail, they mostly fail safely: the user sees the plain signs.
+- The five wrong sentences and one found later were real errors, such as `pain finish` → "I am in pain. I am finished." and `mother sick yesterday now fine` → "... I am fine now." The second part of a sentence is now never about the signer by default when the first part is about someone else.
+- One ambiguous case was removed (`me drink coffee not want water`: the "not" can belong to the coffee or to the water).
+- Many blind sequences without a sentence are longer or join two thoughts. This is where a trained model could help.
+- `tests/blind_sequences.txt` stays unfixed as a yardstick. Once templates are written because of it, a new blind set is needed.
 
 ## Next
 

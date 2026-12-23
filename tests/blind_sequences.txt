@@ -1,0 +1,46 @@
+# Yardstick for coverage: do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
+# First score, 23 Dec 2026: 14 of 44 had a template. python tools/lm_cases.py counts them.
+hello my name write here
+appointment finish me go now
+my appointment tomorrow morning change afternoon
+you help my mother please
+interpreter not come why
+me deaf my friend hearing help
+which office me go
+door close
+medicine morning take night not
+my pain more now
+need medicine same
+my mother medicine where
+father hospital yesterday
+nurse nice thankyou
+me need water take medicine
+how time medicine finish
+cheap bag where
+price different why
+money more need
+me pay yesterday
+not want bag thankyou
+have big coffee how cost
+creditcard problem pay money ok
+open now
+shop near here where
+me buy ticket finish
+bus not come
+train slow today
+where bus go
+car problem need phone call
+ticket change where
+bus stop near hospital
+me go left
+hospital up left
+how me go train
+friend come car
+you deaf
+you hearing know sign
+nice name
+your mother fine
+we meet tomorrow morning
+sorry again
+me understand now thankyou
+bye meet tomorrow

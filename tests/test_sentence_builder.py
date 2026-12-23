@@ -126,7 +126,7 @@ class Phrases(unittest.TestCase):
             self.assertRegex(text, r"^[A-Z][A-Za-z', ]*[.?]( [A-Z][A-Za-z', ]*[.?])*$", w)
             self.assertNotIn("  ", text)
             if "not" in w:
-                self.assertRegex(text.lower(), r"\bnot\b", w)
+                self.assertRegex(text, NEGATION, w)
 
 
     def test_cases_for_the_language_model(self):
@@ -141,6 +141,20 @@ class Phrases(unittest.TestCase):
                     covered += 1
                     self.assertEqual(check(c, text), [])
         self.assertGreaterEqual(covered, 65)
+        for c in load("counter"):
+            text, source = sentence_for(c["signs"])
+            with self.subTest(" ".join(c["signs"])):
+                if source == "template":
+                    self.assertEqual(check(c, text), [])
+
+    def test_second_part_is_about_the_same_person(self):
+        self.assertEqual(sentence_for("mother sick yesterday now fine".split())[0],
+                         "My mother was sick yesterday. She is fine now.")
+        for w in VOCAB:  # MY FATHER SICK + something: never "I" unless ME was signed
+            for rest in ([w], [w, "now"], ["need", w], [w, "want"]):
+                text, source = sentence_for(["my", "father", "sick"] + rest)
+                if source == "template" and "me" not in rest:
+                    self.assertNotRegex(text, r"\. I (?!cannot)", rest)
 
     def test_not_is_never_lost_or_invented(self):
         rng = random.Random(0)

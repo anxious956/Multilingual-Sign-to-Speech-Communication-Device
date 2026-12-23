@@ -60,8 +60,11 @@ VERBS = {"buy": ("bought", "bought", True, False), "sell": ("sold", "sold", True
          "call": ("called", "called", True, True), "pay": ("paid", "paid", False, True),
          "leave": ("left", "left", False, True), "wait": ("waited", "waited", False, True),
          "stay": ("stayed", "stayed", False, True), "start": ("started", "started", False, True),
-         "finish": ("finished", "finished", False, True), "sign": ("signed", "signed", False, True),
+         "finish": ("finished", "finished", False, True), "sign": ("signed", "signed", False, True), "write": ("wrote", "written", False, False),
          "come": ("came", "come", False, True), "go": ("went", "gone", False, True)}
+
+
+TODAY_PART = {"morning": "this morning", "afternoon": "this afternoon", "night": "tonight"}
 
 
 def plural(noun):
@@ -185,6 +188,13 @@ def slot_bare(w):
         yield from (x for x in slot_thing(w) if w[0] not in ("time", "help"))
 
 
+def slot_order(w):
+    """What people ask for with only a PLEASE: a big coffee, more water"""
+    for used, text in slot_thing(w):
+        if set(w[:used]) & {"coffee", "water", "medicine", "ticket", "bag", "drink", "food"}:
+            yield used, text
+
+
 def slot_booking(w):
     if pair(w) and pair(w) != "phone number" and pair(w) != "email address":
         yield 2, with_article(pair(w))
@@ -193,8 +203,8 @@ def slot_booking(w):
 
 
 def slot_day(w):
-    if len(w) > 1 and w[0] == "tomorrow" and w[1] in ("morning", "afternoon", "night"):
-        yield 2, " ".join(w[:2])
+    if len(w) > 1 and w[0] in ("today", "tomorrow") and w[1] in ("morning", "afternoon", "night"):
+        yield 2, TODAY_PART[w[1]] if w[0] == "today" else " ".join(w[:2])
     if w and w[0] in ("today", "tomorrow"):
         yield 1, w[0]
 
@@ -233,7 +243,11 @@ def action(w, form):
     if verb == "go":
         for n, place in slot_place(rest):
             yield 1 + n, ("been" if form == 2 else said) + " to " + place
-    if verb in ("stay", "wait", "come", "sign") and rest and rest[0] == "here":
+    if verb == "write":
+        for n, what in info("the")(rest):
+            yield 1 + n, f"{said} {what}"
+        yield 1, said + " it down"
+    if verb in ("stay", "wait", "come", "sign", "eat", "drink", "pay") and rest and rest[0] == "here":
         yield 2, said + " here"
     if verb == "change":
         for n, own in info("my")(rest):
@@ -259,7 +273,9 @@ SLOTS = {"thing": slot_thing, "the": slot_the, "place": slot_place, "who": slot_
          "do": lambda w: action(w, 0), "did": lambda w: action(w, 1), "done": lambda w: action(w, 2),
          "family": slot_family, "someone": slot_someone, "trouble": slot_trouble, "myinfo": info("my"),
          "info": info("the"), "things": slot_things, "bare": slot_bare, "booking": slot_booking, "day": slot_day,
-         "more": slot_more, "owned": slot_owned, "staff": words_slot({x: "the " + x for x in STAFF}),
+         "more": slot_more, "order": slot_order,
+         "size": words_slot({x: x for x in "small big cheap different good".split()}),
+         "count": words_slot({x: spell(x) for x in COUNT}), "owned": slot_owned, "staff": words_slot({x: "the " + x for x in STAFF}),
          "ride": words_slot({x: x for x in RIDES}), "venue": words_slot({x: "the " + spell(x) for x in VENUES}),
          "medic": words_slot({x: "a " + x for x in ("doctor", "nurse")}),
          "since": words_slot({k: TIMES[k] for k in ("today", "yesterday", "morning", "afternoon", "night")}),
@@ -273,6 +289,49 @@ SLOTS = {"thing": slot_thing, "the": slot_the, "place": slot_place, "who": slot_
 # "/" separates orders with the same meaning. [a|b|c] = I / you, we, they / he, my mother; [a|b] = others / he.
 
 TEMPLATES = """
+{order} please -> Can I have {order}, please?
+appointment time change want / my appointment time change want / want change appointment time / want change my appointment time -> I would like to change the time of my appointment.
+you understand me -> Do you understand me?
+{the} where {way} / where {the} {way} -> Where is {the}? Is it {way}?
+sign here / me sign here -> Do I sign here?
+{who} need more -> {who} [need|needs] more.
+{who} want more -> {who} [would like|want|wants] more.
+{the} ready not / {the} not ready / not ready {the} -> {the} is not ready.
+pain more {since} / pain {since} more / {since} pain more / pain more -> The pain is worse {since}.
+pain less {since} / {since} pain less / pain less -> The pain is less {since}.
+pain finish / pain stop -> The pain has stopped.
+{family} {place} -> {family} is at {place}.
+water medicine take / medicine take water / take medicine water / water take medicine -> Do I take the medicine with water?
+{quality} {size} have / {quality} have {size} / {quality} you have {size} / {quality} {size} have you -> It is {quality}. Do you have a {size} one?
+{quality} want {size} / {quality} {size} want -> It is {quality}. I would like a {size} one.
+have {size} / {size} have / you have {size} / {size} have you / {size} you have -> Do you have a {size} one?
+less expensive have / have less expensive / you have less expensive / less expensive have you -> Do you have a less expensive one?
+{who} want {size} -> {who} [would like|want|wants] a {size} one.
+{count} {who} want {size} -> {who} [would like|want|wants] a {size} {count}.
+{who} want change -> {who} [would like|want|wants] to change it.
+{who} want buy -> {who} [would like|want|wants] to buy it.
+which {quality} / {quality} which -> Which one is {quality}?
+{day} open what time / open {day} what time / what time open {day} / you open {day} what time / {day} you open what time -> What time do you open {day}?
+{day} close what time / close {day} what time / what time close {day} / you close {day} what time / {day} you close what time -> What time do you close {day}?
+{who} not find / {who} find not -> {who} cannot find it.
+{who} not find {the} / {the} not find / {the} {who} not find / {the} find not / {who} find not {the} -> {who} cannot find {the}.
+{someone} not come / {someone} come not -> {someone} [am|are|is] not coming.
+{thing} where buy -> Where can I buy {thing}?
+{thing} where find / {the} where find -> Where can I find {thing}?
+{ride} leave finish / {ride} finish leave -> Has the {ride} already left?
+{place} go {ride} which / {place} go which {ride} / {place} {ride} which / {place} which {ride} go -> Which {ride} goes to {place}?
+go left right / go left right which / left right which / which go left right / left right -> Do I go left or right?
+you go where / where you go -> Where are you going?
+{owned} here ok / {owned} here -> Can I leave {owned} here?
+{owned} there ok -> Can I leave {owned} there?
+you sign good -> You sign well.
+{someone} go -> {someone} [am|are|is] going.
+thankyou help / thankyou help me / thankyou you help / thankyou you help me -> Thank you for your help.
+{who} understand sign / {who} know sign -> {who} [understand|understands] sign language.
+{who} not understand sign / {who} understand sign not / {who} not know sign / {who} dontknow sign -> {who} [do|does] not understand sign language.
+you name / name you -> What is your name?
+write again / again write / you write again -> Can you write it down again?
+{who} ready {do} -> {who} [am|are|is] ready to {do}.
 {the} {day} what time / {the} {day} time what / what time {the} {day} -> What time is {the} {day}?
 {the} what time / what time {the} / {the} time what -> What time is {the}?
 which day {the} / day which {the} / {the} which day / {the} day which -> What day is {the}?
@@ -419,7 +478,8 @@ you open / open -> Are you open?
 you close / close -> Are you closed?
 appointment {when} / {when} appointment / my appointment {when} / {when} my appointment -> My appointment is {when}.
 wait minute / minute wait / minute -> One minute.
-who / who you -> Who is it?
+who -> Who is it?
+who you / you who -> Who are you?
 what -> What is it?
 why -> Why?
 how -> How?
@@ -479,7 +539,18 @@ FIRST_PART = """
 {who} {feeling} -> {who} [am|are|is] {feeling}.
 {who} not understand / {who} understand not -> {who} [do|does] not understand.
 {who} not have {thing} -> {who} [do|does] not have {thing}.
+{thing} not have / {thing} {someone} not have -> {someone} [do|does] not have {thing}.
 {trouble} problem -> I have a problem with {trouble}.
+{the} {quality} -> {the} is {quality}.
+medicine finish / my medicine finish -> My medicine is finished.
+again -> Can you say that again?
+again please -> Can you say that again, please?
+write -> Can you write it down?
+write please -> Can you write it down, please?
+slow -> Can you slow down?
+slow please -> Can you slow down, please?
+help -> Can you help me?
+help please -> Can you help me, please?
 """.strip().splitlines()
 
 
@@ -528,7 +599,7 @@ def fill(sentence, slots):
         forms = m[1].split("|")
         return forms[person - 1] if len(forms) == 3 else forms[person == 3]
     sentence = re.sub(r"\[([^\]]+)\]", choose, sentence)
-    sentence = re.sub(r" \{(when|day)\}(?=[.?])", lambda m: " " + slots[m[1]][0] if m[1] in slots else "", sentence)
+    sentence = re.sub(r" \{(when|day|since)\}(?=[.?])", lambda m: " " + slots[m[1]][0] if m[1] in slots else "", sentence)
     sentence = re.sub(r"\{(\w+)\}", lambda m: slots[m[1]][0], sentence)
     if re.search(r"\bnot (want|need|have)\b", sentence):
         sentence = sentence.replace(" some ", " any ")
@@ -557,8 +628,8 @@ def split_time(w):
                 continue
             if n == 1 and part[0] in TIMES:
                 yield part, TIMES[part[0]], rest
-            elif n == 2 and part[0] in ("tomorrow", "yesterday") and part[1] in ("morning", "afternoon", "night"):
-                yield part, " ".join(part), rest
+            elif n == 2 and part[0] in ("today", "tomorrow", "yesterday") and part[1] in TODAY_PART:
+                yield part, TODAY_PART[part[1]] if part[0] == "today" else " ".join(part), rest
 
 
 def clause(w):
@@ -582,14 +653,19 @@ def two_thoughts(w):
     """A statement about someone, then a sentence of its own"""
     for i in range(1, len(w)):
         first, rest = w[:i], w[i:]
-        if rest == ["not"] or len(rest) == 1 and rest[0] in QUESTION_WORDS or rest[0] == "start":
+        if rest == ["not"] or len(rest) == 1 and rest[0] in QUESTION_WORDS:
             continue
-        said = match(first, FIRST_RULES)
+        if first[-1] in ("pain", "hurt") and rest[0] in ("start", "stop", "finish", "more", "less", "not"):
+            continue  # about the pain, not a second thought
+        said = match(first, FIRST_RULES) or first[-1] == "yesterday" and len(first) > 1 and clause(first)
         if not said:
             continue
         # MY FATHER SICK, NEED DOCTOR: the second part is about the father too
         about = next((PRONOUN[x] for x in first if x in PRONOUN), None)
-        then = about and clause([about] + rest) or clause(rest)
+        lead = 1 if rest[0] in TIMES and len(rest) > 1 else 0  # MOTHER SICK YESTERDAY, NOW FINE
+        then = about and clause(rest[:lead] + [about] + rest[lead:]) or clause(rest)
+        if then and about and about != "we" and then.startswith("I ") and "me" not in rest:
+            continue  # it is not clear who the second part is about: do not say it is the signer
         if then:
             return f"{said} {then}"
     return None
@@ -611,13 +687,14 @@ def template_sentence(w):
         first.append(BEFORE[w.pop(0)])
     if len(w) > 1 and w[0] == "please":
         w.append(w.pop(0))
-    while w and w[-1] in AFTER:
-        last.insert(0, AFTER[w.pop()])
+    while w and (w[-1] in AFTER or w[-1] == "sorry" and len(w) > 2):
+        last.insert(0, AFTER.get(w[-1], "sorry"))
+        w.pop()
     if not first and not last:
         return None
     if not w:
         return sentence_case(first + last) + "."
-    middle = clause(w)
+    middle = last == ["please"] and clause(w + ["please"]) or clause(w)
     if not middle:
         return None
     if first:

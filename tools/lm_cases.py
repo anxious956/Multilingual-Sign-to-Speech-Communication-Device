@@ -2,8 +2,10 @@
 
 tests/lm_cases.jsonl has one case per line:
     signs   the signs in order, all from the 134-word vocabulary
-    kind    time, place, request, problem, people, two (two thoughts), not (negation), unclear, example
-    split   "example" cases may be shown to a model in its prompt; only "test" cases are scored
+    kind    time, place, request, problem, people, two (two thoughts), not (negation), unclear, example; in "counter" the place:
+            desk, health, shop, travel, talk
+    split   "example" cases may be shown to a model in its prompt; "test" cases are scored;
+            "counter" cases are a second set, written by situation after the templates
     good    acceptable sentences (not the only ones); none for "unclear", where the right answer is "?"
     must    patterns that all have to be in the sentence (the meaning that may not be lost)
     wrong   fluent sentences that change the meaning; the check has to refuse them
@@ -52,8 +54,11 @@ def main():
     for (split, kind), n in sorted(kinds.items()):
         print(f"{split:8} {kind:8} {n}")
     covered = [c for c in cases if sentence_for(c["signs"])[1] == "template"]
-    print(f"{len(load())} test cases, {len(cases) - len(load())} examples; "
-          f"{len(covered)} now have a template" + "".join(f"\n    {' '.join(c['signs'])}" for c in covered))
+    print(f"{len(load())} test, {len(load('counter'))} counter and {len(load('example'))} example cases; "
+          f"{len(covered)} now have a template" + "; without one:" + "".join(
+              f"\n    {' '.join(c['signs'])}" for c in cases if c not in covered and c["kind"] != "unclear"))
+    blind = [x.split() for x in (REPO / "tests" / "blind_sequences.txt").read_text("utf-8").splitlines() if x[0] != "#"]
+    print(f"blind sequences with a template: {sum(sentence_for(w)[1] == 'template' for w in blind)} of {len(blind)}")
 
 
 if __name__ == "__main__":

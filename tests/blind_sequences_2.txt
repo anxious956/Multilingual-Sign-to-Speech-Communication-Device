@@ -1,0 +1,62 @@
+# Current yardstick: signs | intended meaning. Do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
+# First score, 23 Dec 2026: 27 of 60 had a template (20 before the short-gap templates).
+interpreter where | Where is the interpreter?
+sign slow | Please sign slowly.
+address change | My address has changed. / I want to change my address.
+appointment my when | When is my appointment?
+email understand not | I don't understand the email.
+phone numbers change | My phone number has changed. / I want to change my phone number.
+office close now | Is the office closed now? / The office is closing now.
+me deaf write please | I'm deaf. Please write it down.
+appointment tomorrow stay same | My appointment tomorrow is staying the same. / Is my appointment tomorrow staying the same?
+interpreter come what time | What time is the interpreter coming?
+sorry me appointment today come not | Sorry, I'm not coming to my appointment today.
+address my write where here | Where do I write my address? Here?
+sick yesterday | I was sick yesterday.
+medicine finish | I've finished my medicine. / My medicine has run out.
+nurse ready | Is the nurse ready? / The nurse is ready.
+mother pain more | My mother is in more pain.
+hospital go yesterday | I went to the hospital yesterday.
+medicine help not | The medicine isn't helping.
+hurt start morning | It started hurting this morning.
+medicine morning take finish | I already took the medicine this morning.
+nurse call me why | Why did the nurse call me?
+pain less today good | The pain is less today, which is good.
+mother sick doctor need now | My mother is sick. She needs a doctor now.
+yesterday me medicine take hurt more | I took the medicine yesterday and it hurts more.
+bag need | I need a bag. / Do you need a bag?
+open when | When do you open?
+less please | Less, please.
+creditcard ok | Is a credit card okay?
+coffee small please | A small coffee, please.
+price right not | The price isn't right.
+cheap more have | Do you have anything cheaper? / Do you have more cheap ones?
+phone sell you | Do you sell phones?
+bag big different have | Do you have a different big bag? / Do you have a different bag that is big?
+creditcard problem money ok | There's a problem with my credit card. Is cash okay?
+coffee no water please | No coffee. Water, please.
+bag nice expensive want cheap | The bag is nice but expensive. I want a cheap one.
+me pay finish bag give not | I've already paid, but you didn't give me the bag.
+ticket problem | There's a problem with my ticket.
+bus which | Which bus is it?
+bus stop where | Where is the bus stop? / Where does the bus stop?
+ticket buy how | How do I buy a ticket?
+train come soon | Is the train coming soon? / The train is coming soon.
+bathroom train have | Is there a bathroom on the train? / There is a bathroom on the train.
+train leave finish right | The train has already left, right?
+ticket me buy yesterday | I bought the ticket yesterday.
+hospital go bus which | Which bus goes to the hospital?
+excuse train where dontknow help please | Excuse me, I don't know where the train is. Please help me.
+tomorrow morning train leave what time | What time does the train leave tomorrow morning?
+family good | My family is good. / Is your family well?
+meet again | Let's meet again. / Will we meet again?
+he who | Who is he?
+friend my deaf | My friend is deaf.
+name your again | What is your name again?
+father there wait | My father is waiting there.
+you deaf same | Are you deaf too? / You are deaf too.
+meet you nice bye | It was nice to meet you. Goodbye.
+your family come when | When is your family coming?
+hearing he sign good | He is hearing, and he signs well.
+coffee want you me pay | Do you want a coffee? I'll pay.
+me go eat you hungry | I'm going to eat. Are you hungry?

@@ -57,8 +57,10 @@ def main():
     print(f"{len(load())} test, {len(load('counter'))} counter and {len(load('example'))} example cases; "
           f"{len(covered)} now have a template" + "; without one:" + "".join(
               f"\n    {' '.join(c['signs'])}" for c in cases if c not in covered and c["kind"] != "unclear"))
-    blind = [x.split() for x in (REPO / "tests" / "blind_sequences.txt").read_text("utf-8").splitlines() if x[0] != "#"]
-    print(f"blind sequences with a template: {sum(sentence_for(w)[1] == 'template' for w in blind)} of {len(blind)}")
+    for name in ("blind_sequences.txt", "blind_sequences_2.txt"):
+        lines = (REPO / "tests" / name).read_text("utf-8").splitlines()
+        blind = [x.split(" | ")[0].split() for x in lines if x[0] != "#"]
+        print(f"{name}: {sum(sentence_for(w)[1] == 'template' for w in blind)} of {len(blind)} have a template")
 
 
 if __name__ == "__main__":

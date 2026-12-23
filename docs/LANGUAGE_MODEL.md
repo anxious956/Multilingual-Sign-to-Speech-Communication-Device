@@ -1,6 +1,6 @@
 # Language model for signs without a template (Goal 2)
 
-When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead. They cover the phrases they were written for, but only about a third of a blind set. See Results and After more templates.
+When no template in `src/sentence_builder.py` fits, the confirmation screen shows only the signs ("Doctor week."). This is the plan for a small offline language model that turns them into a sentence, which the user still has to confirm. **First result (23 Dec 2026): none of the three candidates is good enough with a prompt alone, so the plain signs stay.** Templates for the regular patterns were added instead. They cover the phrases they were written for, but only 27 of 60 sequences (45%) of the newest blind set. See Results and After more templates.
 
 ## What it must do
 
@@ -105,12 +105,31 @@ Templates for the regular patterns (when / where / how long, "is it OK if I ..."
 | Counter cases (84; first scored as 85) | about 39 right, 5 wrong, 41 without a sentence | 83 right, 1 without a sentence |
 | **Blind sequences (44)** | **14 with a sentence, 30 without** | not used for fixing |
 
-- **The blind set is the number to quote: about a third.** The other sets were used to write templates, so their final scores say little about new phrases.
+- **At this point the blind set was the number to quote: about a third** (replaced by the second blind set below). The other sets were used to write templates, so their final scores say little about new phrases.
 - All 14 blind sentences keep the meaning in one reader's judgement. When templates fail, they mostly fail safely: the user sees the plain signs.
 - The five wrong sentences and one found later were real errors, such as `pain finish` → "I am in pain. I am finished." and `mother sick yesterday now fine` → "... I am fine now." The second part of a sentence is now never about the signer by default when the first part is about someone else.
 - One ambiguous case was removed (`me drink coffee not want water`: the "not" can belong to the coffee or to the water).
 - Many blind sequences without a sentence are longer or join two thoughts. This is where a trained model could help.
-- `tests/blind_sequences.txt` stays unfixed as a yardstick. Once templates are written because of it, a new blind set is needed.
+
+## Short gaps and a second blind set, 23 Dec 2026
+
+Templates were added for the short gaps the first blind set showed (`bus not come`, `door close`) and for the patterns behind them: not coming, why, when can I, meeting, paying, directions, "your mother". The first blind set now has 39 of 44 with a sentence, but it was used for fixing, so that is no longer a fair score.
+
+The second set, `tests/blind_sequences_2.txt`, has 60 sequences with their intended meaning. A separate AI agent wrote it from the 134-word list only, without seeing the templates or the older tests. The templates were committed before the set was opened (38bf8d0).
+
+| Second blind set | With a sentence |
+|---|---|
+| Before the short-gap templates | 20 of 60 |
+| **After** | **27 of 60 (45%)** |
+| 2 signs | 14 of 15 |
+| 3 signs | 6 of 20 |
+| 4 signs | 5 of 15 |
+| 5 or 6 signs | 2 of 10 |
+
+- Of the 27 sentences, one reader judged 25 right, 1 wrong (`you deaf same`, "are you deaf too", → "Are you deaf? The same, please.") and 1 doubtful (`bag big different have`).
+- **Word order is a main cause of the misses:** `friend my deaf`, `appointment my when`, `ticket me buy yesterday`, `phone sell you`. The same signs in another order often have a template. Accepting more orders in general should help more than adding single phrases.
+- No fluent signer has checked these sequences, so real signing may score differently.
+- This set stays unfixed as the yardstick. Once templates are written because of it, a new one is needed.
 
 ## Next
 

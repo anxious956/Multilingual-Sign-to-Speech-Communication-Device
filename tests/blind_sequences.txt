@@ -1,4 +1,4 @@
-# Yardstick for coverage: do not add templates because of these lines (docs/LANGUAGE_MODEL.md).
+# Used up: templates were written with these in view, so this is no longer a fair score. See blind_sequences_2.txt.
 # First score, 23 Dec 2026: 14 of 44 had a template. python tools/lm_cases.py counts them.
 hello my name write here
 appointment finish me go now

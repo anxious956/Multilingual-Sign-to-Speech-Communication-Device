@@ -36,6 +36,7 @@ PHRASES = {
     "when close today": "When do you close today?",
     "sorry me not understand": "Sorry, I do not understand.",
     "he not understand": "He does not understand.",
+    "me not have money": "I do not have any money.",
     "not want coffee": "I do not want a coffee.",
     "me not need bag thankyou": "I do not need a bag. Thank you.",
     "no thankyou": "No, thank you.",

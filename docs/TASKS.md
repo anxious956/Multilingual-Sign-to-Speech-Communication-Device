@@ -24,7 +24,7 @@ Progress and details: `GOAL1_LOG.md`.
 
 **Dorukhan: signs → English sentence, and the confirmation screen**
 - [x] Templates for common service-counter phrases (e.g. "where store" → "Where is the store?"): `src/sentence_builder.py`; phrases still to be checked with Deaf ASL users
-- [ ] Small offline language model as a fallback for sign sequences without a template; compare a few models on speed and quality
+- [ ] Small offline language model as a fallback for sign sequences without a template; compare a few models on speed and quality (test set and shortlist: `docs/LANGUAGE_MODEL.md`)
 - [x] Confirmation screen: show the sentence and the top candidates, let the user confirm or pick another: `src/confirm_screen.py`; still to be tried on the 7-inch touchscreen and with Deaf ASL users
 
 **Zeynep: translation, speech and the reply channel**

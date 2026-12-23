@@ -326,6 +326,8 @@ def fill(sentence, slots):
         return forms[person - 1] if len(forms) == 3 else forms[person == 3]
     sentence = re.sub(r"\[([^\]]+)\]", choose, sentence)
     sentence = re.sub(r"\{(\w+)\}", lambda m: slots[m[1]][0], sentence)
+    if re.search(r"\bnot (want|need|have)\b", sentence):
+        sentence = sentence.replace(" some ", " any ")
     return sentence[0].upper() + sentence[1:]
 
 

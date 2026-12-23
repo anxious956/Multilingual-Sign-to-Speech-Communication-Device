@@ -364,7 +364,8 @@ nice name / name nice / your name nice -> That is a nice name.
 you nice -> You are nice.
 {someone} nice -> {someone} [am|are|is] nice.
 he {family} -> He is {family}.
-he doctor / he my doctor -> He is a doctor.
+he my doctor -> He is my doctor.
+he doctor -> He is a doctor.
 he nurse -> He is a nurse.
 he interpreter -> He is an interpreter.
 who he / he who -> Who is he?
@@ -916,12 +917,33 @@ def normalise(words):
     return out
 
 
+OWNED = set(COUNT + MASS + PEOPLE + ["name", "pain"]) - {"help", "time"}
+
+
+def owner_first(w):
+    """FRIEND MY DEAF -> MY FRIEND DEAF. In DOCTOR MY MOTHER SICK, MY already has its noun and stays."""
+    out = []
+    for i, sign in enumerate(w):
+        after = w[i + 1:i + 3]
+        if after and after[0] in QUALITIES + ["same"]:  # MY BIG BAG
+            after = after[1:]
+        if sign in ("my", "your") and out and out[-1] in OWNED and not (after and after[0] in OWNED | {"help", "time"}):
+            n = 2 if pair(out[-2:]) else 1  # PHONE NUMBERS MY
+            if out[-n - 1:-n] == [sign]:
+                continue  # MY BAG MY: signed twice for emphasis
+            if out[-n - 1:-n] not in (["my"], ["your"]):
+                out.insert(len(out) - n, sign)
+                continue
+        out.append(sign)
+    return out
+
+
 def sentence_for(words):
     """(sentence, source) for a list of signs; source is "template" or "words"."""
     w = normalise(words)
     if not w:
         return "", "words"
-    text = template_sentence(w)
+    text = template_sentence(owner_first(w))
     if text:
         return text, "template"
     text = " ".join(spell(x) for x in w)

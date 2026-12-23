@@ -127,9 +127,10 @@ The second set, `tests/blind_sequences_2.txt`, has 60 sequences with their inten
 | 5 or 6 signs | 2 of 10 |
 
 - Of the 27 sentences, one reader judged 25 right, 1 wrong (`you deaf same`, "are you deaf too", → "Are you deaf? The same, please.") and 1 doubtful (`bag big different have`).
-- **Word order is a main cause of the misses:** `friend my deaf`, `appointment my when`, `ticket me buy yesterday`, `phone sell you`. The same signs in another order often have a template. Accepting more orders in general should help more than adding single phrases.
+- **Word order is a main cause of the misses:** `friend my deaf`, `appointment my when`, `ticket me buy yesterday`, `phone sell you`. The same signs in another order often have a template.
+- **MY and YOUR after the noun are now accepted** (`friend my deaf` → "My friend is deaf."), unless another noun follows (`doctor my mother sick` stays as signs). The set now gives 29 of 60, but the two new ones prompted the rule. Without those two it is still 27 of 58 (47%), so the rule gained nothing on the lines it was not written for. Other orders are not covered yet.
 - No fluent signer has checked these sequences, so real signing may score differently.
-- This set stays unfixed as the yardstick. Once templates are written because of it, a new one is needed.
+- Apart from those two lines this set stays unfixed as the yardstick. Once more templates are written because of it, a new one is needed.
 
 ## Next
 

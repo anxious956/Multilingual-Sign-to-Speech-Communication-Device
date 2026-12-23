@@ -170,6 +170,24 @@ class Phrases(unittest.TestCase):
     def test_repeated_sign(self):
         self.assertEqual(sentence_for(["where", "where", "bathroom"])[0], "Where is the bathroom?")
 
+    def test_owner_after_the_noun(self):
+        for signs, expected in {
+                "friend my deaf": "My friend is deaf.",
+                "appointment my when": "When is my appointment?",
+                "bag my where": "Where is my bag?",
+                "name your what": "What is your name?",
+                "phone numbers my change": "I would like to change my phone number.",
+                "mother my sick need doctor": "My mother is sick. She needs a doctor.",
+                "not bag my": "That is not my bag.",
+                "my bag my where": "Where is my bag?",
+                "he doctor my": "He is my doctor.",
+                "problem my time": "I have a problem with my time."}.items():
+            with self.subTest(signs):
+                self.assertEqual(sentence_for(signs.split()), (expected, "template"))
+        # MY already has a noun of its own: not moved, and the words stay in the signed order
+        for signs in ("doctor my mother sick", "coffee my small bag", "friend my name what"):
+            self.assertEqual(sentence_for(signs.split()), (signs.capitalize() + ".", "words"))
+
     def test_no_template_keeps_every_word(self):
         self.assertEqual(sentence_for("doctor week ticket".split()), ("Doctor week ticket.", "words"))
 

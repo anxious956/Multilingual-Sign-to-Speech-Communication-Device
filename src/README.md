@@ -129,3 +129,23 @@ python src\sentence_builder.py --jsonl results.jsonl --out sentences.jsonl
 The second form reads what `live_demo.py --jsonl results.jsonl` wrote. Unsure signs are listed with their candidates, and other possible sentences are suggested. Signs without a matching template come back as plain words, marked "(no template)". The output format is in `docs/TASKS.md`.
 
 To add a phrase, add a line to `TEMPLATES` in the script and an example to `tests/test_sentence_builder.py`, then run `python -m unittest discover tests`.
+
+## Goal 2, step 2: confirmation screen
+
+`confirm_screen.py` shows each sentence in the browser and waits for the user to confirm it. It needs only Python and works offline. To try it with made-up signs:
+
+```powershell
+python src\confirm_screen.py --demo
+```
+
+With the live demo, use two terminals and the same file:
+
+```powershell
+python src\confirm_screen.py --jsonl results.jsonl
+python src\live_demo.py --model models\asl_citizen_model_v5.pt --temperature 0.55 --threshold 0.62 --jsonl results.jsonl
+```
+
+- An unsure sign (yellow) must be picked from its candidates before **Confirm** works.
+- Any sign can be tapped to change or remove it. **Sign again** drops the sentence.
+- Signing while a sentence is on the screen does not replace it; the newest is shown next.
+- Confirmed sentences are added to `data\confirmed.jsonl` with the chosen language (format in `docs/TASKS.md`). Nothing is spoken yet: translation and speech will read that file.

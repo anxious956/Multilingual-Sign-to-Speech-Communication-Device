@@ -994,6 +994,21 @@ def sentence_for(words):
     return text[0].upper() + text[1:] + ".", "words"
 
 
+def without_one(signs, words):
+    """Sentences that fit when one sign is left out, least certain sign first: a movement taken for a sign
+    (live test: a WAIT nobody signed) breaks the whole sentence. NOT is never left out, it would turn the meaning."""
+    if len(words) < 3:
+        return []
+    found = []
+    for i in sorted(range(len(signs)), key=lambda i: signs[i].get("prob", 1.0)):
+        rest = words[:i] + words[i + 1:]
+        text, source = sentence_for(rest)
+        if source == "template" and normalise([words[i]])[0] not in ("not", "no", "dontknow") \
+                and text not in [f["sentence"] for f in found]:
+            found.append({"sentence": text, "words": rest, "left_out": i})
+    return found
+
+
 def build(signs, max_alternatives=4):
     """One line of the Goal 1 hand-off ("signs" list) -> the proposal for the confirmation screen."""
     words = [s["sign"] for s in signs]
@@ -1024,8 +1039,11 @@ def build(signs, max_alternatives=4):
         if score > readings.get(other, (0,))[0]:
             readings[other] = (score, other_words)
     best = sorted(readings.items(), key=lambda r: -r[1][0])[:max_alternatives]
+    alternatives = [{"sentence": s, "words": w} for s, (_, w) in best]
+    if source == "words":
+        alternatives += [a for a in without_one(signs, words) if a["sentence"] not in readings]
     return {"sentence": text, "source": source, "status": "choose" if unsure else "confirm", "words": words,
-            "unsure": unsure, "alternatives": [{"sentence": s, "words": w} for s, (_, w) in best]}
+            "unsure": unsure, "alternatives": alternatives[:max_alternatives]}
 
 
 def main():
@@ -1048,7 +1066,8 @@ def main():
         for u in r["unsure"]:
             print(f"    not sure about sign {u['index'] + 1}: {', '.join(u['options'])}")
         for a in r["alternatives"]:
-            print(f"    or: {a['sentence']}")
+            left_out = f"  (without {r['words'][a['left_out']]})" if "left_out" in a else ""
+            print(f"    or: {a['sentence']}{left_out}")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             f.writelines(json.dumps(r) + "\n" for r in results)

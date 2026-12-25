@@ -29,6 +29,7 @@
   #picker.unsure { border-color: var(--ask-line); }
   #options button { font-size: 24px; min-height: 64px; }
   #options .remove { font-size: 20px; border-style: dashed; color: var(--soft); }
+  .note { display: block; font-size: 17px; color: var(--soft); }
   #work { display: contents; }
   #idle { margin: auto; text-align: center; display: grid; gap: 14px; }
   #last { color: var(--go); font-weight: 600; font-size: 24px; }
@@ -158,8 +159,16 @@ function show(s) {
     $("options").replaceChildren(...options);
   }
   $("others").hidden = !p.alternatives.length || i !== null;
-  $("alternatives").replaceChildren(...p.alternatives.slice(0, 3).map((a, k) =>
-    button(a.sentence, () => act("alternative", { index: k }))));
+  $("alternatives").replaceChildren(...p.alternatives.slice(0, 3).map((a, k) => {
+    const b = button(a.sentence, () => act("alternative", { index: k }));
+    if (a.left_out !== undefined) {
+      const note = document.createElement("span");
+      note.className = "note";
+      note.textContent = `leaves out “${spell(s.signs[a.left_out].sign)}”`;
+      b.append(note);
+    }
+    return b;
+  }));
 }
 
 // the sign being changed: the one tapped, else the first unsure one

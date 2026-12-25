@@ -41,6 +41,7 @@ DEMO = [
     [demo_sign("have", 0.8, ["need"]), demo_sign("appointment", 0.48, ["address", "interpreter"], abstain=True),
      demo_sign("today", 0.52, ["now", "day"], abstain=True)],
     [demo_sign("doctor", 0.78, ["nurse"]), demo_sign("week", 0.7, ["minute"])],
+    [demo_sign("where", 0.92, ["what"]), demo_sign("bathroom", 0.9, ["ticket"]), demo_sign("wait", 0.65, ["finish"])],
 ]
 
 
@@ -113,8 +114,9 @@ class Session:
                     raise ValueError("the last sign cannot be removed; sign again instead")
                 self._show(self.signs[:i] + self.signs[i + 1:])
             elif action == "alternative":  # a whole other sentence from the list
-                words = self.proposal["alternatives"][self._index(data["index"])]["words"]
-                self._show([{**s, "sign": w, "prob": 1.0, "abstain": False} for s, w in zip(self.signs, words)])
+                chosen = self.proposal["alternatives"][self._index(data["index"])]
+                signs = [s for i, s in enumerate(self.signs) if i != chosen.get("left_out")]
+                self._show([{**s, "sign": w, "prob": 1.0, "abstain": False} for s, w in zip(signs, chosen["words"])])
             else:
                 raise ValueError("unknown action")
 

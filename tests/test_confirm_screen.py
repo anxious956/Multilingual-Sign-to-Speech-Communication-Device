@@ -87,6 +87,16 @@ class Screen(Base):
         self.act("remove", index=2)
         self.assertEqual(self.s.state()["proposal"]["words"], ["want", "water"])
 
+    def test_alternative_without_an_extra_sign(self):
+        for i in range(3):  # wherever the extra sign is, the right one goes
+            self.s.add([demo_sign("bathroom"), demo_sign("where")][:i] + [demo_sign("week", 0.6)]
+                       + [demo_sign("bathroom"), demo_sign("where")][i:])
+            self.assertEqual(self.s.state()["proposal"]["source"], "words")
+            self.act("alternative", index=0)
+            self.assertEqual([s["sign"] for s in self.s.state()["signs"]], ["bathroom", "where"])
+            self.act("confirm")
+            self.assertEqual(self.confirmed()[-1]["sentence"], "Where is the bathroom?")
+
     def test_failed_save_keeps_sentence(self):
         self.s.out = self.folder  # a folder cannot be written to
         self.s.add(WHERE)

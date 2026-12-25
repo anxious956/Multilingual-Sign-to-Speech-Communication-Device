@@ -146,6 +146,7 @@ python src\live_demo.py --model models\asl_citizen_model_v5.pt --temperature 0.5
 ```
 
 - An unsure sign (yellow) must be picked from its candidates before **Confirm** works.
+- When the signs do not fit a sentence, the screen may offer one without a sign ("leaves out “wait”"), in case a movement was taken for a sign. It never offers to leave out NOT.
 - Any sign can be tapped to change or remove it. **Sign again** drops the sentence.
 - Signing while a sentence is on the screen does not replace it; the newest is shown next.
 - Confirmed sentences are added to `data\confirmed.jsonl` with the chosen language (format in `docs/TASKS.md`). Nothing is spoken yet: translation and speech will read that file.

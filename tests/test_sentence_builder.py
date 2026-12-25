@@ -278,6 +278,21 @@ class Proposals(unittest.TestCase):
         self.assertEqual(r["sentence"], "Are you open now?")
         self.assertEqual(r["alternatives"][0]["sentence"], "Are you open today?")
 
+    def test_extra_sign_can_be_left_out(self):
+        r = build([sign("where"), sign("bathroom"), sign("wait", 0.65)])
+        self.assertEqual((r["source"], r["status"]), ("words", "confirm"))
+        self.assertEqual(r["alternatives"][0],
+                         {"sentence": "Where is the bathroom?", "words": ["where", "bathroom"], "left_out": 2})
+        # a sentence that fits stays as it is, and a NOT is never offered to be left out
+        self.assertFalse(any("left_out" in a for a in build([sign("where"), sign("bathroom")])["alternatives"]))
+        rng = random.Random(1)
+        for _ in range(3000):
+            words = rng.sample(VOCAB, 3) + ["not"]
+            rng.shuffle(words)
+            for a in build([sign(w) for w in words])["alternatives"]:
+                self.assertIn("not", a["words"])
+                self.assertRegex(a["sentence"], NEGATION, words)
+
     def test_many_unsure_signs(self):
         top = [[w, 0.2] for w in ("want", "need", "have", "water", "coffee")]
         r = build([sign("want", 0.2, True, top)] * 8)
